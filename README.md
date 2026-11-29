@@ -150,6 +150,6 @@ tests/                 tests de bout en bout
 
 ## Crédits
 
-Illustrations SVG originales générées par `scripts/illustrations.mjs`. Polices Anton et Inter (licence SIL OFL, voir `public/fonts/`).
+Illustrations SVG originales générées par `scripts/illustrations.mjs`. Polices Italiana, Montserrat et Anton (licence SIL OFL, voir `public/fonts/`).
 
 PARIS RP est un projet communautaire indépendant, non affilié officiellement à Roblox Corporation.

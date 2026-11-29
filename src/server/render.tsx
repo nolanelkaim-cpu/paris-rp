@@ -24,7 +24,7 @@ export function renderPage(page: Page, content: Content, path: string, origin: s
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <title>{page.title}</title>
         <meta name="description" content={page.description} />
-        <meta name="theme-color" content="#080B12" />
+        <meta name="theme-color" content="#0A0908" />
         {page.status === 404 ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="fr_FR" />
@@ -36,7 +36,8 @@ export function renderPage(page: Page, content: Content, path: string, origin: s
         <meta name="twitter:card" content="summary_large_image" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="preload" href="/fonts/anton.woff" as="font" type="font/woff" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/italiana.woff" as="font" type="font/woff" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/montserrat.woff" as="font" type="font/woff" crossOrigin="anonymous" />
         <link rel="stylesheet" href={`/assets/site.css?v=${__BUILD_ID__}`} />
         <script type="module" src={`/assets/site.js?v=${__BUILD_ID__}`} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />
