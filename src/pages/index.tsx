@@ -1,0 +1,69 @@
+/** Table des pages publiques : ajoutez ici une future page (espace joueur, statistiques…). */
+import type { ReactNode } from 'react';
+import type { Content } from '../shared/schema';
+import { About, Community, Faq, Gallery, Hero, Jobs, NewsList, Team, publishedNews } from '../components/sections';
+import { Contact } from './Contact';
+import { JobDetail } from './JobDetail';
+import { Rules } from './Rules';
+import { Article } from './Article';
+import { Apply, type ApplyState } from './Apply';
+import { Privacy } from './Privacy';
+
+export type Page = { title: string; description: string; image?: string; status?: number; body: ReactNode };
+
+export function resolvePage(path: string, content: Content, applyState: ApplyState = {}): Page {
+  const { home } = content;
+  switch (path) {
+    case '/':
+      return {
+        title: 'PARIS RP | Serveur RolePlay français sur Roblox',
+        description: home.intro,
+        body: (
+          <>
+            <Hero content={content} />
+            <About content={content} />
+            <NewsList content={content} />
+            <Jobs content={content} />
+            <Gallery content={content} />
+            <Community content={content} />
+          </>
+        ),
+      };
+    case '/metiers':
+      return { title: 'Services et métiers | PARIS RP', description: content.jobs.intro, body: <Jobs content={content} page /> };
+    case '/galerie':
+      return { title: 'Galerie | PARIS RP', description: content.gallery.intro, body: <><Gallery content={content} page /><Community content={content} /></> };
+    case '/actualites':
+      return { title: 'Actualités | PARIS RP', description: 'Mises à jour, recrutements, événements et sessions RolePlay de Paris RP.', body: <NewsList content={content} page /> };
+    case '/equipe':
+      return { title: 'L’équipe | PARIS RP', description: content.team.intro, body: <><Team content={content} page /><Community content={content} /></> };
+    case '/reglement':
+      return { title: 'Règlement | PARIS RP', description: content.rules.intro || 'Le règlement de Paris RP.', body: <Rules content={content} /> };
+    case '/contact':
+      return { title: 'Contact | PARIS RP', description: content.contact.intro || 'Contacter l’équipe de Paris RP.', body: <Contact content={content} /> };
+    case '/faq':
+      return { title: 'FAQ | PARIS RP', description: 'Les réponses aux questions fréquentes sur Paris RP.', body: <Faq content={content} page /> };
+    case '/candidature':
+      return { title: 'Recrutement | PARIS RP', description: 'Postes ouverts, conditions et formulaire pour rejoindre l’équipe de Paris RP.', body: <Apply content={content} state={applyState} /> };
+    case '/confidentialite':
+      return { title: 'Confidentialité et mentions | PARIS RP', description: 'Données personnelles et mentions légales de Paris RP.', body: <Privacy content={content} /> };
+  }
+  const job = path.startsWith('/metiers/') ? content.jobs.items.find((j) => j.visible && `/metiers/${j.id}` === path) : undefined;
+  if (job) return { title: `${job.title} | PARIS RP`, description: job.description, image: job.image, body: <JobDetail content={content} job={job} /> };
+  const article = path.startsWith('/actualites/') ? publishedNews(content).find((n) => `/actualites/${n.id}` === path) : undefined;
+  if (article) return { title: `${article.title} | PARIS RP`, description: article.summary, image: article.image, body: <Article content={content} article={article} /> };
+  return {
+    status: 404,
+    title: 'Page introuvable | PARIS RP',
+    description: 'Cette page n’existe pas.',
+    body: (
+      <section className="section section-page">
+        <div className="wrap">
+          <h1 className="title">Cette rue n’existe pas</h1>
+          <p className="mt-4 mb-8 text-lg text-mist">La page demandée est introuvable ou a été déplacée.</p>
+          <a href="/" className="btn btn-primary">Retourner à l’accueil</a>
+        </div>
+      </section>
+    ),
+  };
+}

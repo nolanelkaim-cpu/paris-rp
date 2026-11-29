@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "paris-rp",
+  "main": "dist/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "dist/public" },
+  // Stockage des contenus, images et candidatures (créé au premier déploiement).
+  "kv_namespaces": [{ "binding": "DATA" }]
+}

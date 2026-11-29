@@ -1,0 +1,45 @@
+import { contentSchema, type Application, type Content } from '../shared/schema';
+import defaults from '../../content/default.json';
+import type { Store } from './storage';
+
+export const defaultContent: Content = contentSchema.parse(defaults);
+
+/**
+ * Contenu publié : celui enregistré par l'administration, sinon content/default.json.
+ * Les rubriques ajoutées par une future version sont complétées avec les valeurs par défaut.
+ */
+export async function loadContent(store: Store): Promise<Content> {
+  const raw = await store.getText('content');
+  if (!raw) return defaultContent;
+  try {
+    return contentSchema.parse({ ...defaultContent, ...JSON.parse(raw) });
+  } catch (error) {
+    // On échoue explicitement : afficher les valeurs par défaut risquerait d'écraser les données.
+    console.error('Contenu enregistré invalide :', error);
+    throw new Error('Contenu enregistré invalide.');
+  }
+}
+
+export const saveContent = (store: Store, content: Content) => store.put('content', JSON.stringify(content));
+
+export const APPLICATION_TTL = 180 * 24 * 60 * 60;
+const key = (id: string) => `application:${id}`;
+
+export async function listApplications(store: Store): Promise<Application[]> {
+  const keys = await store.list('application:');
+  const items = await Promise.all(keys.map((k) => store.getText(k)));
+  return items.filter((v): v is string => v !== null).map((v) => JSON.parse(v) as Application).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Enregistre la candidature en conservant sa date d'expiration d'origine. */
+export async function saveApplication(store: Store, application: Application) {
+  const age = Math.floor((Date.now() - Date.parse(application.createdAt)) / 1000);
+  await store.put(key(application.id), JSON.stringify(application), Math.max(60, APPLICATION_TTL - age));
+}
+
+export async function getApplication(store: Store, id: string) {
+  const raw = await store.getText(key(id));
+  return raw ? (JSON.parse(raw) as Application) : null;
+}
+
+export const deleteApplication = (store: Store, id: string) => store.delete(key(id));

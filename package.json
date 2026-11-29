@@ -1,0 +1,29 @@
+{
+  "name": "paris-rp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site officiel de Paris RP, RolePlay français sur Roblox",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "build": "node scripts/build.mjs",
+    "start": "node dist/server.mjs",
+    "dev": "npm run build && npm start",
+    "test": "npm run build && node --test tests/app.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "illustrations": "node scripts/illustrations.mjs",
+    "deploy": "npm run build && npx wrangler@4 deploy"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "0.28.2",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5.9.0",
+    "zod": "3.25.76"
+  }
+}

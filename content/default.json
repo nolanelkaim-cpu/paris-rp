@@ -1,0 +1,431 @@
+{
+  "revision": 0,
+  "links": {
+    "game": "https://www.roblox.com/share?code=b0c10ca8caa0a3448becedf132db04fe&type=ExperienceDetails&stamp=1795908086588",
+    "group": "https://www.roblox.com/share/g/418023531",
+    "discord": "https://discord.gg/K6VXe2UcX6",
+    "tiktok": "https://www.tiktok.com/@parisrp_roblox?_r=1&_t=ZN-9BnIYYP18bu"
+  },
+  "home": {
+    "slogan": "Vivez Paris. Écrivez votre histoire.",
+    "intro": "Le RolePlay français sur Roblox : incarnez votre personnage au cœur de Paris, choisissez votre voie et faites vivre la ville avec la communauté.",
+    "image": "/images/paris-panorama.svg",
+    "imageAlt": "Paris à la tombée de la nuit : la Seine, les toits et la tour Eiffel illuminée"
+  },
+  "about": {
+    "title": "Bienvenue à Paris",
+    "paragraphs": [
+      "Bienvenue sur PARIS RP, votre expérience RolePlay française sur Roblox.",
+      "Plongez dans une représentation immersive de Paris, développez votre personnage, choisissez votre métier et construisez votre propre histoire.",
+      "Que vous souhaitiez intégrer les services publics, développer une entreprise ou simplement vivre votre quotidien parisien, votre aventure commence ici."
+    ],
+    "cards": [
+      {
+        "id": "ville",
+        "title": "Une ville à vivre",
+        "text": "Des rues, des monuments et des décors inspirés de Paris pour ancrer vos scènes.",
+        "image": "/images/avenue.svg"
+      },
+      {
+        "id": "personnage",
+        "title": "Votre personnage",
+        "text": "Donnez-lui un caractère, un quotidien et des ambitions qui lui sont propres.",
+        "image": "/images/citoyens.svg"
+      },
+      {
+        "id": "metier",
+        "title": "Votre voie",
+        "text": "Service public, commerce ou vie citoyenne : choisissez le rôle qui vous ressemble.",
+        "image": "/images/services-publics.svg"
+      },
+      {
+        "id": "histoire",
+        "title": "Votre histoire",
+        "text": "Chaque rencontre et chaque intervention fait avancer le récit commun.",
+        "image": "/images/metro.svg"
+      }
+    ]
+  },
+  "jobs": {
+    "title": "Services et métiers",
+    "intro": "Les rôles qui font vivre Paris. L’étiquette de chaque carte indique sa disponibilité en jeu ; les annonces officielles sont publiées sur le Discord.",
+    "items": [
+      {
+        "id": "police",
+        "title": "Police nationale",
+        "description": "Patrouiller, contrôler et intervenir pour assurer la sécurité dans les rues de la capitale.",
+        "image": "/images/police.svg",
+        "status": "a-confirmer",
+        "visible": true,
+        "missions": [],
+        "requirements": "",
+        "recruiting": "a-confirmer",
+        "details": ""
+      },
+      {
+        "id": "pompiers",
+        "title": "Sapeurs-pompiers de Paris",
+        "description": "Porter secours, maîtriser les incendies et intervenir en urgence aux côtés des autres services.",
+        "image": "/images/pompiers.svg",
+        "status": "a-confirmer",
+        "visible": true,
+        "missions": [],
+        "requirements": "",
+        "recruiting": "a-confirmer",
+        "details": ""
+      },
+      {
+        "id": "samu",
+        "title": "SAMU et services médicaux",
+        "description": "Prendre en charge les blessés, assurer les premiers soins et le transport vers l’hôpital.",
+        "image": "/images/samu.svg",
+        "status": "a-confirmer",
+        "visible": true,
+        "missions": [],
+        "requirements": "",
+        "recruiting": "a-confirmer",
+        "details": ""
+      },
+      {
+        "id": "gendarmerie",
+        "title": "Gendarmerie",
+        "description": "Assurer des missions de sécurité, de contrôle routier et de renfort.",
+        "image": "/images/gendarmerie.svg",
+        "status": "a-confirmer",
+        "visible": true,
+        "missions": [],
+        "requirements": "",
+        "recruiting": "a-confirmer",
+        "details": ""
+      },
+      {
+        "id": "municipal",
+        "title": "Services municipaux",
+        "description": "Entretenir la voirie, accueillir le public et faire fonctionner la ville au quotidien.",
+        "image": "/images/municipal.svg",
+        "status": "a-confirmer",
+        "visible": true,
+        "missions": [],
+        "requirements": "",
+        "recruiting": "a-confirmer",
+        "details": ""
+      },
+      {
+        "id": "citoyens",
+        "title": "Citoyens",
+        "description": "Vivre votre quotidien parisien, rencontrer du monde et créer vos propres scènes.",
+        "image": "/images/citoyens.svg",
+        "status": "a-confirmer",
+        "visible": true,
+        "missions": [],
+        "requirements": "",
+        "recruiting": "a-confirmer",
+        "details": ""
+      },
+      {
+        "id": "commerces",
+        "title": "Entreprises et commerces",
+        "description": "Tenir une boutique, servir des clients et développer votre activité.",
+        "image": "/images/commerces.svg",
+        "status": "a-confirmer",
+        "visible": true,
+        "missions": [],
+        "requirements": "",
+        "recruiting": "a-confirmer",
+        "details": ""
+      }
+    ]
+  },
+  "gallery": {
+    "title": "Galerie",
+    "intro": "Paris RP en images. Les illustrations ci-dessous laisseront place aux captures du jeu.",
+    "items": [
+      {
+        "id": "g1",
+        "caption": "La tour Eiffel de nuit (illustration)",
+        "category": "Décors de Paris",
+        "image": "/images/tour-eiffel.svg",
+        "description": ""
+      },
+      {
+        "id": "g2",
+        "caption": "Intervention des secours (illustration)",
+        "category": "Interventions RP",
+        "image": "/images/intervention.svg",
+        "description": ""
+      },
+      {
+        "id": "g3",
+        "caption": "L’Arc de Triomphe (illustration)",
+        "category": "Décors de Paris",
+        "image": "/images/arc-de-triomphe.svg",
+        "description": ""
+      },
+      {
+        "id": "g4",
+        "caption": "Circulation en ville (illustration)",
+        "category": "Véhicules",
+        "image": "/images/vehicules.svg",
+        "description": ""
+      },
+      {
+        "id": "g5",
+        "caption": "Façades haussmanniennes (illustration)",
+        "category": "Bâtiments",
+        "image": "/images/batiments.svg",
+        "description": ""
+      },
+      {
+        "id": "g6",
+        "caption": "Hôtel de ville (illustration)",
+        "category": "Services publics",
+        "image": "/images/services-publics.svg",
+        "description": ""
+      },
+      {
+        "id": "g7",
+        "caption": "Grande avenue (illustration)",
+        "category": "Décors de Paris",
+        "image": "/images/avenue.svg",
+        "description": ""
+      },
+      {
+        "id": "g8",
+        "caption": "Bouche de métro (illustration)",
+        "category": "Décors de Paris",
+        "image": "/images/metro.svg",
+        "description": ""
+      }
+    ]
+  },
+  "community": {
+    "title": "Rejoignez l’aventure",
+    "discord": "Rejoignez notre communauté, échangez avec les joueurs et participez à la vie de Paris RP.",
+    "roblox": "Rejoignez notre communauté Roblox et découvrez notre expérience.",
+    "tiktok": "Retrouvez nos vidéos, actualités et moments de RolePlay."
+  },
+  "news": {
+    "title": "Actualités",
+    "items": [
+      {
+        "id": "modele-maj",
+        "title": "Nouvelle mise à jour",
+        "date": "2026-11-29",
+        "category": "Mise à jour",
+        "summary": "Modèle à compléter avant publication.",
+        "body": "",
+        "image": "/images/batiments.svg",
+        "published": false,
+        "featured": false
+      },
+      {
+        "id": "modele-recrutement",
+        "title": "Ouverture des recrutements",
+        "date": "2026-11-29",
+        "category": "Recrutement",
+        "summary": "Modèle à compléter avant publication.",
+        "body": "",
+        "image": "/images/services-publics.svg",
+        "published": false,
+        "featured": false
+      },
+      {
+        "id": "modele-evenement",
+        "title": "Événement communautaire",
+        "date": "2026-11-29",
+        "category": "Événement",
+        "summary": "Modèle à compléter avant publication.",
+        "body": "",
+        "image": "/images/tour-eiffel.svg",
+        "published": false,
+        "featured": false
+      },
+      {
+        "id": "modele-session",
+        "title": "Session RolePlay",
+        "date": "2026-11-29",
+        "category": "Session RP",
+        "summary": "Modèle à compléter avant publication.",
+        "body": "",
+        "image": "/images/intervention.svg",
+        "published": false,
+        "featured": false
+      },
+      {
+        "id": "modele-nouveaute",
+        "title": "Nouveauté du jeu",
+        "date": "2026-11-29",
+        "category": "Nouveauté",
+        "summary": "Modèle à compléter avant publication.",
+        "body": "",
+        "image": "/images/avenue.svg",
+        "published": false,
+        "featured": false
+      }
+    ]
+  },
+  "team": {
+    "title": "L’équipe",
+    "intro": "Les personnes qui construisent et encadrent Paris RP.",
+    "members": [
+      {
+        "id": "membre-1",
+        "name": "",
+        "role": "Fondateur",
+        "avatar": "",
+        "bio": ""
+      },
+      {
+        "id": "membre-2",
+        "name": "",
+        "role": "Co-fondateur",
+        "avatar": "",
+        "bio": ""
+      },
+      {
+        "id": "membre-3",
+        "name": "",
+        "role": "Administrateur",
+        "avatar": "",
+        "bio": ""
+      },
+      {
+        "id": "membre-4",
+        "name": "",
+        "role": "Administrateur",
+        "avatar": "",
+        "bio": ""
+      },
+      {
+        "id": "membre-5",
+        "name": "",
+        "role": "Modérateur",
+        "avatar": "",
+        "bio": ""
+      },
+      {
+        "id": "membre-6",
+        "name": "",
+        "role": "Modérateur",
+        "avatar": "",
+        "bio": ""
+      },
+      {
+        "id": "membre-7",
+        "name": "",
+        "role": "Développeur",
+        "avatar": "",
+        "bio": ""
+      },
+      {
+        "id": "membre-8",
+        "name": "",
+        "role": "Développeur",
+        "avatar": "",
+        "bio": ""
+      }
+    ]
+  },
+  "faq": {
+    "title": "Questions fréquentes",
+    "items": [
+      {
+        "id": "jeu",
+        "question": "Comment rejoindre Paris RP ?",
+        "answer": "Cliquez sur « Jouer à Paris RP », connectez-vous à votre compte Roblox puis lancez l’expérience."
+      },
+      {
+        "id": "discord",
+        "question": "Comment rejoindre le Discord ?",
+        "answer": "Cliquez sur « Rejoindre le Discord » et acceptez l’invitation avec votre compte Discord. Discord est réservé aux personnes de 13 ans et plus."
+      },
+      {
+        "id": "staff",
+        "question": "Comment devenir membre du staff ?",
+        "answer": "Consultez la page Recrutement. Lorsque le recrutement est ouvert, le formulaire y est disponible. Les annonces sont aussi publiées sur le Discord."
+      },
+      {
+        "id": "services",
+        "question": "Comment intégrer les services publics ?",
+        "answer": "Rejoignez le Discord pour connaître les services ouverts, leurs conditions d’accès et les périodes de recrutement."
+      },
+      {
+        "id": "plateforme",
+        "question": "Sur quelle plateforme peut-on jouer ?",
+        "answer": "Paris RP se joue sur Roblox. Les appareils compatibles sont ceux indiqués sur la page de l’expérience."
+      },
+      {
+        "id": "probleme",
+        "question": "Comment signaler un problème ?",
+        "answer": "Contactez l’équipe sur le Discord en décrivant le problème, avec une capture d’écran si possible. Ne partagez jamais votre mot de passe."
+      }
+    ]
+  },
+  "recruitment": {
+    "open": false,
+    "intro": "Envie de participer à la vie de Paris RP ? Présentez-vous à l’équipe avec le formulaire ci-dessous.",
+    "positions": [
+      "Modérateur",
+      "Administrateur",
+      "Développeur",
+      "Services publics"
+    ]
+  },
+  "legal": {
+    "publisher": "",
+    "contact": "",
+    "host": ""
+  },
+  "site": {
+    "name": "PARIS RP",
+    "version": "3.0"
+  },
+  "rules": {
+    "title": "Règlement",
+    "intro": "Le règlement complet est validé par l’équipe et publié ici. Les catégories ci-dessous sont modifiables depuis l’administration.",
+    "categories": [
+      {
+        "id": "general",
+        "title": "Règles générales",
+        "items": [
+          "Respectez tous les joueurs et le personnel.",
+          "Aucune insulte, discrimination ou harcèlement.",
+          "Les décisions du staff sont appliquées pendant les sessions."
+        ]
+      },
+      {
+        "id": "roleplay",
+        "title": "Règles du RolePlay",
+        "items": [
+          "Restez dans votre personnage pendant les scènes.",
+          "Évitez de mélanger le jeu et la vie réelle (HRP).",
+          "Respectez la vie de votre personnage et de celui des autres."
+        ]
+      },
+      {
+        "id": "services",
+        "title": "Services publics",
+        "items": [
+          "Respectez les procédures et la hiérarchie de votre service.",
+          "Ne détournez pas votre fonction à des fins personnelles."
+        ]
+      },
+      {
+        "id": "illegal",
+        "title": "Activités illégales fictives",
+        "items": [
+          "Elles restent strictement fictives et encadrées par le règlement RP.",
+          "Pas de comportement perturbateur pour les autres joueurs."
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "title": "Contact",
+    "intro": "Le moyen le plus rapide de joindre l’équipe est le Discord officiel.",
+    "info": [
+      "Pour une question, un signalement ou un recrutement : rejoignez le Discord.",
+      "Ne partagez jamais votre mot de passe, même avec le staff."
+    ]
+  }
+}
