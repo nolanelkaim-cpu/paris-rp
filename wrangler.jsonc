@@ -5,5 +5,5 @@
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "dist/public" },
   // Stockage des contenus, images et candidatures (créé au premier déploiement).
-  "kv_namespaces": [{ "binding": "DATA" }]
+  "kv_namespaces": [{ "binding": "DATA", "id": "6848271a1ffb41e19f5bf55111608699" }]
 }
