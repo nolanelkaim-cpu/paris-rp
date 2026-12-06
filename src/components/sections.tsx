@@ -93,45 +93,65 @@ export function Hero({ content }: { content: Content }) {
   );
 }
 
-/** Chiffres réels lus sur Discord. Si Discord ne répond pas, la bande est masquée (aucun chiffre inventé). */
-export function Stats({ stats, links }: { stats: { members: number; online: number } | null; links: Content['links'] }) {
-  if (!stats) return null;
-  const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n);
+import type { SiteStats } from '../server/social';
+
+const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n);
+
+/** Chiffres des réseaux, du plus rassembleur au plus ciblé. Seules les sources disponibles sont listées. */
+function socialFigures(stats: SiteStats) {
+  const list: { id: string; value: number; label: string }[] = [];
+  if (stats.discord) list.push({ id: 'discord-members', value: stats.discord.members, label: 'Membres Discord' });
+  if (stats.discord && stats.discord.online > 0) list.push({ id: 'discord-online', value: stats.discord.online, label: 'En ligne sur Discord' });
+  if (stats.roblox) list.push({ id: 'roblox-members', value: stats.roblox.members, label: 'Membres du groupe Roblox' });
+  if (stats.tiktok) list.push({ id: 'tiktok-followers', value: stats.tiktok.followers, label: 'Abonnés TikTok' });
+  if (stats.youtube) list.push({ id: 'youtube-subscribers', value: stats.youtube.subscribers, label: 'Abonnés YouTube' });
+  return list;
+}
+
+/** Bande de l'accueil : chiffres réels, actualisés en direct. Masquée si aucune source ne répond. */
+export function Stats({ stats }: { stats: SiteStats; links: Content['links'] }) {
+  const figures = socialFigures(stats);
+  if (!figures.length) return null;
   return (
     <section className="stats-band" aria-label="Statistiques de la communauté">
       <ul className="wrap stats-list">
-        <li><strong>{fmt(stats.members)}</strong><span>Membres Discord</span></li>
-        {stats.online > 0 && <li><strong>{fmt(stats.online)}</strong><span>En ligne maintenant</span></li>}
+        {figures.map((f) => <li key={f.id}><strong data-stat={f.id}>{fmt(f.value)}</strong><span>{f.label}</span></li>)}
         <li className="stats-cta"><a href="/statistiques" className="btn btn-ghost btn-sm">Toutes les statistiques</a></li>
-        <li className="stats-cta"><ExternalLink href={links.discord} className="btn btn-ghost btn-sm"><Icon name="discord" /> Rejoindre le Discord</ExternalLink></li>
       </ul>
     </section>
   );
 }
 
-/** Page Statistiques : uniquement des chiffres réels (Discord en direct, contenu publié du site). */
-export function StatsPage({ content, stats }: { content: Content; stats: { members: number; online: number } | null }) {
-  const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n);
+/** Page Statistiques : chiffres réels des réseaux (en direct) et du contenu publié du site. */
+export function StatsPage({ content, stats }: { content: Content; stats: SiteStats }) {
   const jobs = content.jobs.items.filter((j) => j.visible);
-  const figures: { label: string; value: string }[] = [
-    ...(stats ? [{ label: 'Membres Discord', value: fmt(stats.members) }, { label: 'En ligne maintenant', value: fmt(stats.online) }] : []),
+  const live = socialFigures(stats);
+  const site: { label: string; value: string }[] = [
     { label: 'Métiers et services', value: fmt(jobs.length) },
     { label: 'Recrutements ouverts', value: fmt(jobs.filter((j) => j.recruiting === 'ouvert').length) },
     { label: 'Membres de l’équipe', value: fmt(content.team.members.filter((m) => m.name).length) },
     { label: 'Actualités publiées', value: fmt(content.news.items.filter((n) => n.published).length) },
   ];
+  const missing = [
+    !stats.discord && 'Discord', !stats.roblox && 'Roblox', !stats.tiktok && 'TikTok', !stats.youtube && 'YouTube',
+  ].filter(Boolean);
   return (
     <>
-      <PageHero id="stats-titre" title="Statistiques" eyebrow="La communauté en chiffres" intro="Des chiffres réels, mis à jour automatiquement : aucun nombre n’est inventé." />
+      <PageHero id="stats-titre" title="Statistiques" eyebrow="La communauté en direct" intro="Des chiffres réels, actualisés automatiquement : aucun nombre n’est inventé." />
       <section className="section section-body" aria-labelledby="stats-titre">
         <div className="wrap">
           <ul className="stats-grid">
-            {figures.map((f) => <li key={f.label} className="reveal"><strong>{f.value}</strong><span>{f.label}</span></li>)}
+            {live.map((f) => <li key={f.id} className="reveal"><strong data-stat={f.id}>{fmt(f.value)}</strong><span>{f.label}</span></li>)}
+            {site.map((f) => <li key={f.label} className="reveal"><strong>{f.value}</strong><span>{f.label}</span></li>)}
           </ul>
-          {!stats && <p className="empty mt-6">Les statistiques Discord sont momentanément indisponibles.</p>}
+          {missing.length > 0 && <p className="empty mt-6">Compteur momentanément indisponible : {missing.join(', ')}.</p>}
           <div className="callout mt-12">
-            <p>Les chiffres Discord sont lus sur l’invitation officielle et actualisés toutes les 5 minutes.</p>
-            <PlatformButton platform="discord" links={content.links} variant="primary" />
+            <p>Les compteurs des réseaux sont lus sur les comptes officiels et actualisés toutes les minutes.</p>
+            <div className="flex flex-wrap gap-3">
+              <PlatformButton platform="discord" links={content.links} variant="primary" />
+              <PlatformButton platform="tiktok" links={content.links} />
+              {stats.youtube && <ExternalLink href={stats.youtube.url} className="btn btn-ghost">YouTube</ExternalLink>}
+            </div>
           </div>
         </div>
       </section>

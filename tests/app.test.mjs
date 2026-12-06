@@ -290,3 +290,37 @@ test('ancienne invitation Discord enregistrée : remplacée par la nouvelle', as
   assert.ok(page.includes('discord.gg/9ugBszVnaM'));
   assert.ok(!page.includes('K6VXe2UcX6'));
 });
+
+test('Statistiques en direct : Roblox, YouTube, TikTok (sources simulées) et page /statistiques', async () => {
+  const { build } = await import('esbuild');
+  const outfile = join(dataDir, 'social.mjs');
+  await build({ entryPoints: [join(root, 'src/server/social.ts')], bundle: true, format: 'esm', platform: 'node', outfile, logLevel: 'silent' });
+  const sx = await import(outfile);
+  assert.equal(sx.robloxGroupId('https://www.roblox.com/share/g/418023531'), '418023531');
+  assert.equal(sx.tiktokHandle('https://www.tiktok.com/@parisrp_roblox?_r=1'), 'parisrp_roblox');
+  assert.equal(sx.parseTikTokFollowers('x{"followerCount":4321,"heartCount":9}'), 4321);
+  assert.equal(sx.parseTikTokFollowers('rien'), null);
+  const mem = () => { const m = new Map(); return { getText: async (k) => m.get(k) ?? null, put: async (k, v) => void m.set(k, String(v)), getBytes: async () => null, delete: async () => {}, list: async () => [] }; };
+  const fake = async (url) => {
+    url = String(url);
+    if (url.includes('discord.com')) return Response.json({ approximate_member_count: 30, approximate_presence_count: 9 });
+    if (url.includes('groups.roblox.com')) return Response.json({ memberCount: 111 });
+    if (url.includes('googleapis.com')) { assert.match(url, /forHandle=parisrp_Roblox/); return Response.json({ items: [{ statistics: { subscriberCount: '222' } }] }); }
+    if (url.includes('tiktok.com')) return new Response('<script>{"followerCount":333}</script>');
+    throw new Error('url inattendue ' + url);
+  };
+  const links = { discord: 'https://discord.gg/ZZZ', group: 'https://www.roblox.com/share/g/418023531', tiktok: 'https://www.tiktok.com/@parisrp_roblox', game: 'https://x.fr' };
+  const all = await sx.siteStats({ links }, { YOUTUBE_API_KEY: 'cle', YOUTUBE_HANDLE: 'parisrp_Roblox' }, mem(), fake, 1e12);
+  assert.deepEqual([all.discord.members, all.roblox.members, all.youtube.subscribers, all.tiktok.followers], [30, 111, 222, 333]);
+  // Sans clé YouTube et avec TikTok en échec : ces deux compteurs sont masqués, les autres restent.
+  const partial = await sx.siteStats({ links }, {}, mem(), async (u) => (String(u).includes('tiktok') ? new Response('', { status: 403 }) : fake(u)), 2e12);
+  assert.equal(partial.youtube, undefined);
+  assert.equal(partial.tiktok, undefined);
+  assert.equal(partial.roblox.members, 111);
+
+  const stats = await call('/api/stats');
+  assert.equal(stats.status, 200);
+  assert.equal(typeof (await stats.json()), 'object');
+  const page = await (await call('/statistiques')).text();
+  assert.match(page, /Statistiques/);
+});

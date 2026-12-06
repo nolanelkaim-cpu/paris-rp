@@ -149,3 +149,27 @@ if (shots.length && typeof HTMLDialogElement === 'function') {
     if (e.key === 'ArrowRight') show(index + 1);
   });
 }
+
+// Statistiques en direct : actualisées chaque minute tant que la page est visible
+const liveStats = document.querySelectorAll<HTMLElement>('[data-stat]');
+if (liveStats.length) {
+  const numbers = new Intl.NumberFormat('fr-FR');
+  const read = (stats: any): Record<string, number | undefined> => ({
+    'discord-members': stats.discord?.members,
+    'discord-online': stats.discord?.online,
+    'roblox-members': stats.roblox?.members,
+    'tiktok-followers': stats.tiktok?.followers,
+    'youtube-subscribers': stats.youtube?.subscribers,
+  });
+  const refresh = async () => {
+    if (document.hidden) return;
+    try {
+      const response = await fetch('/api/stats', { headers: { accept: 'application/json' } });
+      if (!response.ok) return;
+      const values = read(await response.json());
+      liveStats.forEach((el) => { const v = values[el.dataset.stat ?? '']; if (typeof v === 'number') el.textContent = numbers.format(v); });
+    } catch { /* on garde les chiffres affichés */ }
+  };
+  setInterval(refresh, 60_000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+}

@@ -24,6 +24,8 @@ const env = {
   SESSION_SECRET: process.env.SESSION_SECRET,
   SITE_URL: process.env.SITE_URL,
   DISCORD_WEBHOOK_URL: process.env.DISCORD_WEBHOOK_URL,
+  YOUTUBE_API_KEY: process.env.YOUTUBE_API_KEY,
+  YOUTUBE_HANDLE: process.env.YOUTUBE_HANDLE,
 };
 const store = fileStore(dataDir);
 const handle = createApp();

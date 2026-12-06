@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import type { Content } from '../shared/schema';
 import { About, FinalCta, Stats, StatsPage, Faq, Gallery, Hero, Jobs, NewsList, PageHero, Team, publishedNews } from '../components/sections';
-import type { DiscordStats } from '../server/discord';
+import type { SiteStats } from '../server/social';
 import { Contact } from './Contact';
 import { JobDetail } from './JobDetail';
 import { Rules } from './Rules';
@@ -12,7 +12,7 @@ import { Privacy } from './Privacy';
 
 export type Page = { title: string; description: string; image?: string; status?: number; body: ReactNode };
 
-export function resolvePage(path: string, content: Content, applyState: ApplyState = {}, stats: DiscordStats | null = null): Page {
+export function resolvePage(path: string, content: Content, applyState: ApplyState = {}, stats: SiteStats = {}): Page {
   const { home } = content;
   switch (path) {
     case '/':

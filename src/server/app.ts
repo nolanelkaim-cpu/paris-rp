@@ -10,13 +10,13 @@ import { adminApi } from './admin-api';
 import { submitApplication } from './applications';
 import { hmac, type AuthEnv } from './auth';
 import { loadContent } from './data';
-import { discordStats } from './discord';
+import { siteStats } from './social';
 import { HttpError, html, json, withSecurityHeaders } from './http';
 import { createLimiter } from './limit';
 import { adminShell, renderPage } from './render';
 import type { Store } from './storage';
 
-export type Env = AuthEnv & { SITE_URL?: string; DISCORD_WEBHOOK_URL?: string; WEBHOOK_URL?: string; DISCORD_WEBHOOK?: string };
+export type Env = AuthEnv & { SITE_URL?: string; DISCORD_WEBHOOK_URL?: string; WEBHOOK_URL?: string; DISCORD_WEBHOOK?: string; YOUTUBE_API_KEY?: string; YOUTUBE_HANDLE?: string };
 export type Context = { store: Store; env: Env; visitor: string; limiter: ReturnType<typeof createLimiter>; waitUntil: (promise: Promise<unknown>) => void };
 
 const MEDIA_TYPES: Record<string, string> = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
@@ -43,6 +43,10 @@ export function createApp() {
       return new Response(data as Uint8Array<ArrayBuffer>, { headers: { 'content-type': MEDIA_TYPES[media[2]!]!, 'cache-control': 'public, max-age=31536000, immutable' } });
     }
 
+    if (path === '/api/stats') {
+      const stats = await siteStats(await loadContent(ctx.store), ctx.env, ctx.store);
+      return json(stats, 200, { 'cache-control': 'public, max-age=30' });
+    }
     if (path === '/robots.txt') return new Response(`User-agent: *\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
     const content = await loadContent(ctx.store);
@@ -51,7 +55,7 @@ export function createApp() {
       return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${origin}${p}</loc></url>`).join('')}</urlset>`, { headers: { 'content-type': 'application/xml; charset=utf-8' } });
     }
 
-    const stats = path === '/' || path === '/statistiques' ? await discordStats(content.links.discord, ctx.store) : null;
+    const stats = path === '/' || path === '/statistiques' ? await siteStats(content, ctx.env, ctx.store) : {};
     const page = resolvePage(path, content, { sent: url.searchParams.get('envoyee') === '1' }, stats);
     return html(renderPage(page, content, path, origin), page.status ?? 200);
   }
