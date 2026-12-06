@@ -166,7 +166,7 @@ function Editor({ tab, content, update, errors, go }: { tab: Tab; content: Conte
       return (
         <>
           {form('faq', [title])}
-          {list('faq', 'items', { addLabel: 'Ajouter une question', heading: (i) => i.question || 'Nouvelle question', create: () => ({ id: newId('faq'), question: '', answer: '' }), fields: [{ key: 'question', label: 'Question', type: 'text', max: 200 }, { key: 'answer', label: 'Réponse', type: 'textarea', max: 1500 }] })}
+          {list('faq', 'items', { addLabel: 'Ajouter une question', heading: (i) => i.question || 'Nouvelle question', create: () => ({ id: newId('faq'), question: '', answer: '', category: 'Général' }), fields: [{ key: 'category', label: 'Catégorie (Démarrer, Communauté, Recrutement…)', type: 'text', max: 40 }, { key: 'question', label: 'Question', type: 'text', max: 200 }, { key: 'answer', label: 'Réponse', type: 'textarea', max: 1500 }] })}
         </>
       );
     case 'Recrutement':

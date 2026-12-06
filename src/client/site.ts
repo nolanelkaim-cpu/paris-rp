@@ -14,6 +14,59 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && menu?.classList.contains('open')) { setMenu(false); toggle?.focus(); }
 });
 
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// En-tête : transparent sur le décor d'accueil, flouté dès que la page défile
+const header = document.querySelector<HTMLElement>('.site-header');
+if (header && !header.classList.contains('is-solid')) {
+  const update = () => header.classList.toggle('is-scrolled', window.scrollY > 24);
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+}
+
+// Parallaxe du décor d'accueil : léger, désactivé si le mouvement réduit est demandé
+const stage = document.querySelector<HTMLElement>('[data-stage]');
+if (stage && !reduceMotion) {
+  const layers = Array.from(stage.querySelectorAll<HTMLElement>('[data-depth]'));
+  let mx = 0, my = 0, frame = 0;
+  const paint = () => {
+    frame = 0;
+    const scroll = Math.min(window.scrollY, window.innerHeight);
+    for (const layer of layers) {
+      const depth = Number(layer.dataset.depth);
+      layer.style.transform = `translate3d(${(-mx * depth).toFixed(1)}px, ${(-my * depth * 0.5 + scroll * depth * 0.012).toFixed(1)}px, 0)`;
+    }
+  };
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
+  window.addEventListener('scroll', schedule, { passive: true });
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    window.addEventListener('pointermove', (e) => { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; schedule(); }, { passive: true });
+  }
+  schedule();
+}
+
+// Sélection des métiers : un seul panneau déployé à la fois
+document.querySelectorAll<HTMLElement>('[data-factions]').forEach((list) => {
+  const panels = Array.from(list.querySelectorAll<HTMLElement>('.faction'));
+  const activate = (panel: HTMLElement) => {
+    panels.forEach((p) => {
+      const on = p === panel;
+      p.dataset.active = String(on);
+      p.querySelector('.faction-tab')?.setAttribute('aria-expanded', String(on));
+    });
+  };
+  panels.forEach((panel) => {
+    const tab = panel.querySelector<HTMLElement>('.faction-tab');
+    tab?.addEventListener('click', () => activate(panel));
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) panel.addEventListener('mouseenter', () => activate(panel));
+  });
+  list.addEventListener('filtered', () => {
+    const current = panels.find((p) => p.dataset.active === 'true' && !p.hidden);
+    const first = panels.find((p) => !p.hidden);
+    if (!current && first) activate(first);
+  });
+});
+
 // Apparition progressive
 const revealed = document.querySelectorAll('.reveal');
 if ('IntersectionObserver' in window) {
@@ -42,6 +95,7 @@ filterables.forEach((section) => {
     });
     const empty = section.querySelector<HTMLElement>('[data-empty]');
     if (empty) empty.hidden = visible > 0;
+    section.querySelectorAll('[data-factions]').forEach((el) => el.dispatchEvent(new Event('filtered')));
   };
   section.querySelectorAll<HTMLElement>('.filters').forEach((group) => group.addEventListener('click', (e) => {
     const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');

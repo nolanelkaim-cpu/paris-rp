@@ -202,4 +202,37 @@ scene('services-publics', "un hôtel de ville illuminé", (w, h) => {
 });
 scene('metro', 'une entrée de métro dans une rue de Paris', (w, h) => sky(w, h) + skyline(-10, w, 640, 220, 380, '#171d2f', '#0f1423', 0.4) + ground(640, w, h) + circle(600, 380, 200, 'url(#redglow)') + path('M440 740V470Q440 380 520 350M760 740V470Q760 380 680 350', 'none', 'stroke="#1f5946" stroke-width="16"') + circle(520, 345, 24, '#D71920') + circle(680, 345, 24, '#D71920') + rect(470, 420, 260, 74, '#f4e7c8', 'rx="10"') + '<text x="600" y="474" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="50" fill="#1f5946">MÉTRO</text>' + path('M455 740L500 600H700L745 740Z', '#05070c') + [0, 1, 2, 3].map((i) => rect(500 - i * 11, 620 + i * 28, 200 + i * 22, 7, '#3a4157')).join('') + [455, 745].map((x) => rect(x - 4, 600, 8, 140, '#1f5946')).join(''));
 
+
+// ── Décor d'accueil en couches (parallaxe) : ciel, lointain, façades, rue. Calques transparents. ──
+const layer = (name, body, title) => writeFileSync(`${out}${name}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMax slice"><title>${title}</title>${defs}${body}</svg>`);
+{
+  seed = 4242;
+  const W = 1920, H = 1080;
+  const night = '<linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060b"/><stop offset=".5" stop-color="#0d1530"/><stop offset=".8" stop-color="#2b2040"/><stop offset="1" stop-color="#6a3340"/></linearGradient><radialGradient id="moon"><stop offset="0" stop-color="#cfd9ff" stop-opacity=".5"/><stop offset=".25" stop-color="#7f94d9" stop-opacity=".18"/><stop offset="1" stop-color="#7f94d9" stop-opacity="0"/></radialGradient>';
+  let sk = `<defs>${night}</defs>` + rect(0, 0, W, H, 'url(#hsky)') + circle(1500, 230, 420, 'url(#moon)');
+  for (let i = 0; i < 140; i++) sk += circle(between(0, W), between(0, 520), rand() < 0.08 ? 1.7 : 0.9, '#fff', `opacity="${(0.2 + rand() * 0.55).toFixed(2)}"`);
+  sk += circle(1500, 230, 26, '#e6ecff', 'opacity=".85"');
+  layer('hero-ciel', sk, 'Illustration : ciel nocturne au-dessus de Paris');
+
+  let far = `<g opacity=".75">${skyline(0, W, 800, 70, 150, '#1b2240', '#161c35', 0.14)}</g>`;
+  far += eiffel(1380, 830, 680);
+  far += `<g opacity=".9">${skyline(0, W, 860, 60, 120, '#131a30', '#0e1428', 0.28)}</g>`;
+  layer('hero-lointain', far, 'Illustration : la tour Eiffel et les toits de Paris');
+
+  let near = skyline(-40, 700, 960, 330, 560, '#0f1424', '#0b0f1c', 0.42) + skyline(1560, W + 40, 960, 280, 520, '#0f1424', '#0b0f1c', 0.42);
+  near += rect(0, 940, W, 140, '#07080d');
+  layer('hero-facades', near, 'Illustration : façades haussmanniennes éclairées');
+
+  let st = rect(0, 930, W, 150, '#07080d') + rect(0, 930, W, 3, '#2a3048');
+  const wet = '<linearGradient id="wet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2340" stop-opacity=".55"/><stop offset="1" stop-color="#07080d" stop-opacity="0"/></linearGradient>';
+  st = `<defs>${wet}</defs>` + st + rect(0, 933, W, 147, 'url(#wet)');
+  for (let i = 0; i < 90; i++) st += rect(between(0, W), between(940, 1075), between(20, 180), 2, rand() < 0.2 ? '#6aa0ff' : '#f2b66d', `opacity="${(0.08 + rand() * 0.3).toFixed(2)}"`);
+  for (const x of [250, 720, 1210, 1700]) st += lamp(x, 960, 230) + rect(x - 24, 962, 48, 90, '#f2b66d', 'opacity=".12"');
+  st += person(520, 1000, '#1a1f33', 2.3) + person(580, 1002, '#241b2a', 2.1) + person(1430, 1002, '#1a2236', 2.4);
+  layer('hero-rue', st, 'Illustration : rue parisienne sous la pluie');
+
+  const rain = Array.from({ length: 90 }, () => { const x = between(0, 400), y = between(0, 400), l = between(14, 34); return `<line x1="${x}" y1="${y}" x2="${x - Math.round(l * 0.22)}" y2="${y + l}" stroke="#b9c8ff" stroke-width="${rand() < 0.2 ? 1.6 : 1}" opacity="${(0.12 + rand() * 0.38).toFixed(2)}"/>`; }).join('');
+  writeFileSync(`${out}pluie.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><title>Pluie</title>${rain}</svg>`);
+}
+
 console.log('Illustrations générées dans public/images/');

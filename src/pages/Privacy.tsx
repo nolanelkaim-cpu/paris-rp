@@ -1,12 +1,14 @@
 import type { Content } from '../shared/schema';
+import { PageHero } from '../components/sections';
 
 export function Privacy({ content }: { content: Content }) {
   const { legal } = content;
   const todo = 'À compléter dans l’administration';
   return (
-    <section className="section section-page">
+    <>
+    <PageHero id="mentions-titre" title="Confidentialité et mentions" eyebrow="Informations légales" />
+    <section className="section section-body">
       <div className="wrap prose-block max-w-3xl!">
-        <h1 className="title">Confidentialité et mentions</h1>
         <h2>Éditeur et hébergement</h2>
         <p>Responsable du site : {legal.publisher || todo}</p>
         <p>Contact : {legal.contact || todo}</p>
@@ -21,5 +23,6 @@ export function Privacy({ content }: { content: Content }) {
         <p>PARIS RP est un projet communautaire indépendant, non affilié officiellement à Roblox Corporation. Les services publics évoqués relèvent d’un jeu de rôle fictif et n’ont aucun lien avec les administrations réelles. En cas d’urgence réelle, composez le 112.</p>
       </div>
     </section>
+    </>
   );
 }

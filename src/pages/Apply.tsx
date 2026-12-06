@@ -1,6 +1,6 @@
 import type { Content } from '../shared/schema';
 import { PlatformButton } from '../components/ui';
-import { recruitingLabel } from '../components/sections';
+import { PageHero, recruitingLabel } from '../components/sections';
 
 export type ApplyState = { sent?: boolean; error?: string; fields?: Record<string, string>; values?: Record<string, string> };
 
@@ -19,39 +19,43 @@ export function Apply({ content, state }: { content: Content; state: ApplyState 
   const error = (name: string) => fields[name] && <p id={`${name}-erreur`} className="field-error">{fields[name]}</p>;
 
   return (
-    <section className="section section-page">
-      <div className="wrap max-w-3xl!">
-        <h1 className="title">Recrutement</h1>
+    <>
+      <PageHero id="candidatures-titre" title="Candidatures" eyebrow="Rejoindre l’équipe" intro="Services, conditions d’accès et étapes pour rejoindre l’équipe de Paris RP.">
+        <p className={`apply-state ${recruitment.open ? 'is-open' : 'is-closed'}`}>
+          <span aria-hidden="true" />{recruitment.open ? 'Recrutement ouvert' : 'Recrutement fermé pour le moment'}
+        </p>
+      </PageHero>
+      <section className="section section-body" aria-labelledby="candidatures-titre">
+        <div className="wrap max-w-5xl!">
         {!state.sent && (
-          <div className="mt-8 grid gap-6">
+          <div className="grid gap-14">
             {jobs.length > 0 && (
               <section aria-labelledby="services">
-                <h2 id="services" className="subtitle">Services et conditions d’accès</h2>
-                <ul className="mt-4 grid gap-3">
-                  {jobs.map((job) => (
-                    <li key={job.id} className="box">
-                      <p className="flex flex-wrap items-center justify-between gap-2">
-                        <a href={`/metiers/${job.id}`} className="link">{job.title}</a>
-                        <span className={`recruit recruit-${job.recruiting}`}>{recruitingLabel(job)}</span>
-                      </p>
-                      {job.requirements && <p className="mt-2 text-mist">{job.requirements}</p>}
+                <h2 id="services" className="title">Services et conditions d’accès</h2>
+                <ul className="apply-services mt-8">
+                  {jobs.map((job, i) => (
+                    <li key={job.id} className="apply-service">
+                      <span className="apply-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                      <div>
+                        <p className="flex flex-wrap items-center justify-between gap-2">
+                          <a href={`/metiers/${job.id}`} className="font-semibold text-ivoire hover:text-or-clair">{job.title}</a>
+                          <span className={`recruit recruit-${job.recruiting}`}>{recruitingLabel(job)}</span>
+                        </p>
+                        {job.requirements && <p className="mt-2 text-sm text-mist">{job.requirements}</p>}
+                      </div>
                     </li>
                   ))}
                 </ul>
               </section>
             )}
             <section aria-labelledby="etapes">
-              <h2 id="etapes" className="subtitle">Étapes de candidature</h2>
-              <ol className="rules-list mt-4">
-                <li>Consultez le <a className="link" href="/reglement">règlement</a> et la fiche du métier qui vous intéresse.</li>
-                <li>Quand le recrutement est ouvert, remplissez le formulaire ci-dessous.</li>
-                <li>L’équipe étudie les candidatures. Les annonces officielles sont publiées sur le Discord.</li>
+              <h2 id="etapes" className="title">Étapes de candidature</h2>
+              <ol className="steps mt-8">
+                <li><span aria-hidden="true">1</span>Consultez le <a className="link" href="/reglement">règlement</a> et la fiche du métier qui vous intéresse.</li>
+                <li><span aria-hidden="true">2</span>Quand le recrutement est ouvert, remplissez le formulaire de cette page.</li>
+                <li><span aria-hidden="true">3</span>L’équipe étudie les candidatures. Les annonces officielles sont publiées sur le Discord.</li>
               </ol>
             </section>
-            <div className="flex flex-wrap items-center gap-3">
-              <PlatformButton platform="discord" links={links} variant="ghost" />
-              <span className="text-sm text-mist">Une question avant de postuler ? Venez en parler sur le Discord.</span>
-            </div>
           </div>
         )}
         {state.sent ? (
@@ -61,19 +65,19 @@ export function Apply({ content, state }: { content: Content; state: ApplyState 
             <PlatformButton platform="discord" links={links} variant="primary" className="mt-5" />
           </div>
         ) : !recruitment.open ? (
-          <div className="callout mt-10">
+          <div className="callout callout-lg mt-14">
             <div>
-              <p className="text-lg font-semibold">Le recrutement est fermé pour le moment.</p>
-              <p className="mt-1 text-mist">La prochaine ouverture sera annoncée sur le Discord.</p>
+              <p className="text-xl font-semibold">Le recrutement est fermé pour le moment.</p>
+              <p className="mt-1 text-mist">La prochaine ouverture sera annoncée sur le Discord. Une question avant de postuler ? Venez en parler avec l’équipe.</p>
             </div>
             <PlatformButton platform="discord" links={links} variant="primary" />
           </div>
         ) : (
           <>
-            <h2 className="subtitle mt-12">Postuler</h2>
+            <h2 className="title mt-16">Postuler</h2>
             <p className="mt-4 text-lg text-mist">{recruitment.intro}</p>
             {state.error && <p className="notice notice-error mt-6" role="alert">{state.error}</p>}
-            <form method="post" action="/candidature" className="form mt-8">
+            <form method="post" action="/candidature" className="form form-apply mt-8">
               <label htmlFor="roblox">Pseudo Roblox</label>
               <input {...field('roblox')} type="text" maxLength={20} autoComplete="off" />
               {error('roblox')}
@@ -106,7 +110,8 @@ export function Apply({ content, state }: { content: Content; state: ApplyState 
             </form>
           </>
         )}
-      </div>
-    </section>
+        </div>
+      </section>
+    </>
   );
 }

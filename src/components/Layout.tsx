@@ -4,37 +4,48 @@ import { ExternalLink, Icon, Logo, PlatformButton } from './ui';
 
 export const NAV = [
   { href: '/', label: 'Accueil' },
+  { href: '/#univers', label: 'Univers' },
   { href: '/metiers', label: 'Métiers' },
-  { href: '/actualites', label: 'Actualités' },
   { href: '/galerie', label: 'Galerie' },
+  { href: '/actualites', label: 'Actualités' },
   { href: '/equipe', label: 'Équipe' },
-  { href: '/candidature', label: 'Recrutement' },
-  { href: '/reglement', label: 'Règlement' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/candidature', label: 'Candidatures' },
+  { href: '/faq', label: 'FAQ' },
 ];
 
-/** Pages accessibles depuis le pied de page uniquement. */
+/** Pages accessibles depuis le pied de page (en plus de la navigation principale). */
 export const FOOTER_PAGES = [
-  { href: '/faq', label: 'FAQ' },
+  { href: '/reglement', label: 'Règlement' },
+  { href: '/contact', label: 'Contact' },
   { href: '/confidentialite', label: 'Confidentialité et mentions légales' },
 ];
 
-const isCurrent = (path: string, href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
+const isCurrent = (path: string, href: string) => {
+  if (href.includes('#')) return false;
+  return href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+};
 
 export function Layout({ content, path, children }: { content: Content; path: string; children: ReactNode }) {
   const { links } = content;
+  const home = path === '/';
   return (
     <>
       <a href="#contenu" className="skip">Aller au contenu</a>
-      <header className="site-header">
-        <div className="wrap flex h-18 items-center justify-between gap-4">
-          <a href="/" aria-label="Paris RP, retour à l’accueil"><Logo /></a>
+      <header className={`site-header ${home ? 'site-header-home' : 'is-solid'}`}>
+        <div className="wrap site-bar">
+          <a href="/" aria-label="Paris RP, retour à l’accueil" className="site-logo"><Logo /></a>
           <nav id="menu" className="site-nav" aria-label="Navigation principale">
             {NAV.map((item) => (
               <a key={item.href} href={item.href} aria-current={isCurrent(path, item.href) ? 'page' : undefined}>{item.label}</a>
             ))}
+            <div className="site-nav-actions">
+              <ExternalLink href={links.discord} className="btn btn-ghost btn-sm"><Icon name="discord" /> Discord</ExternalLink>
+            </div>
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="site-actions">
+            <ExternalLink href={links.discord} className="btn btn-ghost btn-sm site-discord" label="Discord officiel de Paris RP (nouvel onglet)">
+              <Icon name="discord" /> Discord
+            </ExternalLink>
             <ExternalLink href={links.game} className="btn btn-primary btn-sm" label="Jouer à Paris RP sur Roblox (nouvel onglet)">
               <Icon name="game" /> Jouer
             </ExternalLink>
@@ -48,37 +59,46 @@ export function Layout({ content, path, children }: { content: Content; path: st
 
       <main id="contenu" tabIndex={-1}>{children}</main>
 
-      <footer className="border-t border-line bg-night pt-14 pb-8">
-        <div className="wrap grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+      <footer className="site-footer">
+        <div className="wrap footer-grid">
           <div>
             <Logo />
-            <p className="mt-4 max-w-sm text-mist">{content.home.slogan}</p>
-            <p className="mt-4 text-sm text-mist">Serveur RolePlay français sur Roblox{content.site.version ? `, version ${content.site.version}` : ''}.</p>
+            <p className="mt-5 max-w-sm text-mist">{content.home.slogan}</p>
+            <p className="mt-3 max-w-sm text-sm text-mist">Serveur RolePlay français sur Roblox{content.site.version ? `, version ${content.site.version}` : ''}.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <PlatformButton platform="game" links={links} variant="primary" className="btn-sm" />
+              <PlatformButton platform="discord" links={links} className="btn-sm" />
+            </div>
           </div>
-          <nav aria-label="Navigation du pied de page">
-            <h2 className="footer-title">Navigation</h2>
-            <ul className="grid grid-cols-2 gap-x-4">
+          <nav aria-label="Explorer">
+            <h2 className="footer-title">Explorer</h2>
+            <ul>
               {NAV.map((item) => (
                 <li key={item.href}><a className="footer-link" href={item.href}>{item.label}</a></li>
               ))}
+            </ul>
+          </nav>
+          <nav aria-label="Informations">
+            <h2 className="footer-title">Informations</h2>
+            <ul>
               {FOOTER_PAGES.map((item) => (
                 <li key={item.href}><a className="footer-link" href={item.href}>{item.label}</a></li>
               ))}
             </ul>
           </nav>
           <div>
-            <h2 className="footer-title">Liens officiels</h2>
+            <h2 className="footer-title">Communauté</h2>
             <ul>
               <li><ExternalLink className="footer-link" href={links.game}>Jeu Roblox</ExternalLink></li>
-              <li><ExternalLink className="footer-link" href={links.group}>Communauté Roblox</ExternalLink></li>
+              <li><ExternalLink className="footer-link" href={links.group}>Groupe Roblox</ExternalLink></li>
               <li><ExternalLink className="footer-link" href={links.discord}>Discord officiel</ExternalLink></li>
               <li><ExternalLink className="footer-link" href={links.tiktok}>TikTok officiel</ExternalLink></li>
             </ul>
           </div>
         </div>
-        <div className="wrap mt-10 border-t border-line pt-6 text-sm text-mist">
+        <div className="wrap footer-legal">
           <p>© {new Date().getFullYear()} PARIS RP. Tous droits réservés.</p>
-          <p className="mt-1">PARIS RP est un projet communautaire indépendant, non affilié officiellement à Roblox Corporation ni à aucun service public ou organisme représenté dans le jeu.</p>
+          <p>PARIS RP est un projet communautaire indépendant, non affilié à Roblox Corporation ni sponsorisé par elle. Roblox est une marque de Roblox Corporation. Les services publics évoqués relèvent d’un jeu de rôle fictif et n’ont aucun lien avec les administrations réelles.</p>
         </div>
       </footer>
 

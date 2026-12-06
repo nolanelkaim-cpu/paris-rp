@@ -57,7 +57,7 @@ export const contentSchema = z.object({
     intro: text(400),
     members: z.array(z.object({ id, name: text(60), role: z.enum(TEAM_ROLES), avatar: image, bio: text(200).default('') })).max(60),
   }),
-  faq: z.object({ title: required(80), items: z.array(z.object({ id, question: required(200), answer: required(1500) })).max(40) }),
+  faq: z.object({ title: required(80), items: z.array(z.object({ id, question: required(200), answer: required(1500), category: text(40).default('Général') })).max(40) }),
   recruitment: z.object({ open: z.boolean(), intro: text(800), positions: z.array(required(60)).min(1).max(12) }),
   legal: z.object({ publisher: text(200), contact: text(200), host: text(300) }),
   // Rubriques ajoutées en V3 (complétées par content/default.json si absentes).

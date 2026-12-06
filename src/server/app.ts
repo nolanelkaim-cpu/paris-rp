@@ -10,13 +10,14 @@ import { adminApi } from './admin-api';
 import { submitApplication } from './applications';
 import { hmac, type AuthEnv } from './auth';
 import { loadContent } from './data';
+import { discordStats } from './discord';
 import { HttpError, html, json, withSecurityHeaders } from './http';
 import { createLimiter } from './limit';
 import { adminShell, renderPage } from './render';
 import type { Store } from './storage';
 
-export type Env = AuthEnv & { SITE_URL?: string };
-export type Context = { store: Store; env: Env; visitor: string; limiter: ReturnType<typeof createLimiter> };
+export type Env = AuthEnv & { SITE_URL?: string; DISCORD_WEBHOOK_URL?: string; WEBHOOK_URL?: string; DISCORD_WEBHOOK?: string };
+export type Context = { store: Store; env: Env; visitor: string; limiter: ReturnType<typeof createLimiter>; waitUntil: (promise: Promise<unknown>) => void };
 
 const MEDIA_TYPES: Record<string, string> = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 
@@ -46,15 +47,16 @@ export function createApp() {
 
     const content = await loadContent(ctx.store);
     if (path === '/sitemap.xml') {
-      const paths = [...NAV.map((n) => n.href), ...FOOTER_PAGES.map((n) => n.href), ...content.jobs.items.filter((j) => j.visible).map((j) => `/metiers/${j.id}`), ...publishedNews(content).map((n) => `/actualites/${n.id}`)];
+      const paths = [...new Set([...[...NAV, ...FOOTER_PAGES].map((n) => n.href).filter((h) => !h.includes('#')), ...content.jobs.items.filter((j) => j.visible).map((j) => `/metiers/${j.id}`), ...publishedNews(content).map((n) => `/actualites/${n.id}`)])];
       return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${origin}${p}</loc></url>`).join('')}</urlset>`, { headers: { 'content-type': 'application/xml; charset=utf-8' } });
     }
 
-    const page = resolvePage(path, content, { sent: url.searchParams.get('envoyee') === '1' });
+    const stats = path === '/' ? await discordStats(content.links.discord, ctx.store) : null;
+    const page = resolvePage(path, content, { sent: url.searchParams.get('envoyee') === '1' }, stats);
     return html(renderPage(page, content, path, origin), page.status ?? 200);
   }
 
-  return async function handle(request: Request, host: { store: Store; env: Env; ip: string }): Promise<Response> {
+  return async function handle(request: Request, host: { store: Store; env: Env; ip: string; waitUntil?: (promise: Promise<unknown>) => void }): Promise<Response> {
     const url = new URL(request.url);
     const secure = url.protocol === 'https:';
     const origin = (host.env.SITE_URL || url.origin).replace(/\/+$/, '');
@@ -62,7 +64,7 @@ export function createApp() {
     try {
       // L'adresse IP n'est jamais enregistrée en clair.
       const visitor = (await hmac(host.env.SESSION_SECRET || 'paris-rp', `ip:${host.ip}`)).slice(0, 24);
-      response = await route(request, { store: host.store, env: host.env, visitor, limiter }, url, secure, origin);
+      response = await route(request, { store: host.store, env: host.env, visitor, limiter, waitUntil: host.waitUntil ?? ((p) => void p.catch(() => {})) }, url, secure, origin);
     } catch (error) {
       const known = error instanceof HttpError;
       if (!known) console.error(error);

@@ -6,7 +6,7 @@ type Bindings = Env & { DATA: KVNamespace };
 const handle = createApp();
 
 export default {
-  fetch(request: Request, env: Bindings) {
-    return handle(request, { store: kvStore(env.DATA), env, ip: request.headers.get('cf-connecting-ip') ?? 'inconnue' });
+  fetch(request: Request, env: Bindings, context: { waitUntil(promise: Promise<unknown>): void }) {
+    return handle(request, { store: kvStore(env.DATA), env, ip: request.headers.get('cf-connecting-ip') ?? 'inconnue', waitUntil: (p) => context.waitUntil(p) });
   },
 };

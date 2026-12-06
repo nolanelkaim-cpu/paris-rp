@@ -13,7 +13,7 @@
     "imageAlt": "Paris à la tombée de la nuit : la Seine, les toits et la tour Eiffel illuminée"
   },
   "about": {
-    "title": "Bienvenue à Paris",
+    "title": "Bienvenue dans la capitale",
     "paragraphs": [
       "Bienvenue sur PARIS RP, votre expérience RolePlay française sur Roblox.",
       "Plongez dans une représentation immersive de Paris, développez votre personnage, choisissez votre métier et construisez votre propre histoire.",
@@ -332,32 +332,38 @@
       {
         "id": "jeu",
         "question": "Comment rejoindre Paris RP ?",
-        "answer": "Cliquez sur « Jouer à Paris RP », connectez-vous à votre compte Roblox puis lancez l’expérience."
+        "answer": "Cliquez sur « Jouer à Paris RP », connectez-vous à votre compte Roblox puis lancez l’expérience.",
+        "category": "Démarrer"
       },
       {
         "id": "discord",
         "question": "Comment rejoindre le Discord ?",
-        "answer": "Cliquez sur « Rejoindre le Discord » et acceptez l’invitation avec votre compte Discord. Discord est réservé aux personnes de 13 ans et plus."
+        "answer": "Cliquez sur « Rejoindre le Discord » et acceptez l’invitation avec votre compte Discord. Discord est réservé aux personnes de 13 ans et plus.",
+        "category": "Communauté"
       },
       {
         "id": "staff",
         "question": "Comment devenir membre du staff ?",
-        "answer": "Consultez la page Recrutement. Lorsque le recrutement est ouvert, le formulaire y est disponible. Les annonces sont aussi publiées sur le Discord."
+        "answer": "Consultez la page Recrutement. Lorsque le recrutement est ouvert, le formulaire y est disponible. Les annonces sont aussi publiées sur le Discord.",
+        "category": "Recrutement"
       },
       {
         "id": "services",
         "question": "Comment intégrer les services publics ?",
-        "answer": "Rejoignez le Discord pour connaître les services ouverts, leurs conditions d’accès et les périodes de recrutement."
+        "answer": "Rejoignez le Discord pour connaître les services ouverts, leurs conditions d’accès et les périodes de recrutement.",
+        "category": "Recrutement"
       },
       {
         "id": "plateforme",
         "question": "Sur quelle plateforme peut-on jouer ?",
-        "answer": "Paris RP se joue sur Roblox. Les appareils compatibles sont ceux indiqués sur la page de l’expérience."
+        "answer": "Paris RP se joue sur Roblox. Les appareils compatibles sont ceux indiqués sur la page de l’expérience.",
+        "category": "Démarrer"
       },
       {
         "id": "probleme",
         "question": "Comment signaler un problème ?",
-        "answer": "Contactez l’équipe sur le Discord en décrivant le problème, avec une capture d’écran si possible. Ne partagez jamais votre mot de passe."
+        "answer": "Contactez l’équipe sur le Discord en décrivant le problème, avec une capture d’écran si possible. Ne partagez jamais votre mot de passe.",
+        "category": "Communauté"
       }
     ]
   },

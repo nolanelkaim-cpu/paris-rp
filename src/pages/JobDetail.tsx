@@ -1,20 +1,20 @@
 import { JOB_STATUSES, type Content, type Job } from '../shared/schema';
 import { PlatformButton, Picture } from '../components/ui';
-import { recruitingLabel } from '../components/sections';
+import { PageHero, recruitingLabel } from '../components/sections';
 
 export function JobDetail({ content, job }: { content: Content; job: Job }) {
   const open = job.recruiting === 'ouvert' && content.recruitment.open;
   return (
-    <article className="section section-page">
-      <div className="wrap max-w-4xl!">
-        <a href="/metiers" className="link">Retour aux métiers</a>
-        <Picture src={job.image} alt="" className="mt-6 aspect-video w-full rounded-xl object-cover md:aspect-[21/9]" eager />
-        <h1 className="title mt-8">{job.title}</h1>
-        <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
+    <article>
+      <PageHero id="metier-titre" title={job.title} eyebrow="Métier" intro={job.description}>
+        <p className="mt-6 flex flex-wrap gap-x-6 gap-y-1">
           <span className={`status status-${job.status} mt-0! pt-0!`}>{JOB_STATUSES[job.status]}</span>
-          <span className={`recruit recruit-${job.recruiting}`}>{recruitingLabel(job)}</span>
+          <span className={`recruit recruit-${job.recruiting} mt-0!`}>{recruitingLabel(job)}</span>
         </p>
-        <p className="mt-6 text-xl">{job.description}</p>
+      </PageHero>
+      <div className="wrap section section-body max-w-4xl!">
+        <a href="/metiers" className="link">Retour aux métiers</a>
+        <Picture src={job.image} alt="" className="detail-image" eager />
 
         {job.missions.length > 0 && (
           <section className="mt-10" aria-labelledby="missions">

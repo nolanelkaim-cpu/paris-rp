@@ -1,14 +1,16 @@
 import type { Content, News } from '../shared/schema';
 import { PlatformButton, Picture, formatDate } from '../components/ui';
+import { PageHero } from '../components/sections';
 
 export function Article({ content, article }: { content: Content; article: News }) {
   return (
-    <article className="section section-page">
-      <div className="wrap max-w-3xl!">
+    <article>
+      <PageHero id="article-titre" title={article.title} eyebrow={article.category}>
+        <p className="mt-5 text-or-clair"><time dateTime={article.date}>{formatDate(article.date)}</time></p>
+      </PageHero>
+      <div className="wrap section section-body max-w-3xl!">
         <a href="/actualites" className="link">Retour aux actualités</a>
-        <h1 className="title mt-6">{article.title}</h1>
-        <p className="mt-3 text-mist"><time dateTime={article.date}>{formatDate(article.date)}</time>, {article.category.toLowerCase()}</p>
-        {article.image && <Picture src={article.image} alt="" className="mt-8 aspect-video w-full rounded-xl object-cover" eager />}
+        {article.image && <Picture src={article.image} alt="" className="detail-image" eager />}
         <p className="mt-8 text-xl">{article.summary}</p>
         {article.body.split(/\n{2,}/).filter(Boolean).map((p, i) => (
           <p key={i} className="mt-5 whitespace-pre-line text-lg text-white/80">{p}</p>

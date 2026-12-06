@@ -23,6 +23,7 @@ const env = {
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
   SESSION_SECRET: process.env.SESSION_SECRET,
   SITE_URL: process.env.SITE_URL,
+  DISCORD_WEBHOOK_URL: process.env.DISCORD_WEBHOOK_URL,
 };
 const store = fileStore(dataDir);
 const handle = createApp();

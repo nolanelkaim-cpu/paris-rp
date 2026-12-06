@@ -248,3 +248,36 @@ test('V3 : un contenu enregistré avant la V3 reste lisible et enregistrable', a
   assert.equal(saved.status, 200);
   assert.equal((await saved.json()).revision, 8);
 });
+
+test('Discord : statistiques du serveur et webhook des candidatures', async () => {
+  const { build } = await import('esbuild');
+  const outfile = join(dataDir, 'discord.mjs');
+  await build({ entryPoints: [join(root, 'src/server/discord.ts')], bundle: true, format: 'esm', platform: 'node', outfile, logLevel: 'silent' });
+  const d = await import(outfile);
+  const memoryStore = () => { const m = new Map(); return { getText: async (k) => m.get(k) ?? null, put: async (k, v) => void m.set(k, String(v)), getBytes: async () => null, delete: async () => {}, list: async () => [] }; };
+
+  assert.equal(d.inviteCode('https://discord.gg/K6VXe2UcX6'), 'K6VXe2UcX6');
+  assert.equal(d.inviteCode('https://discord.com/invite/abc123?x=1'), 'abc123');
+  assert.equal(d.inviteCode('https://exemple.fr/K6VXe2UcX6'), null);
+
+  const ok = async (url) => { assert.match(String(url), /\/invites\/TESTCODE\?with_counts=true$/); return Response.json({ approximate_member_count: 1234, approximate_presence_count: 56 }); };
+  assert.deepEqual(await d.discordStats('https://discord.gg/TESTCODE', memoryStore(), ok), { members: 1234, online: 56 });
+  // Discord injoignable : on reprend la dernière valeur connue, sinon rien (jamais de chiffre inventé).
+  const store = memoryStore();
+  await d.discordStats('https://discord.gg/OTHERCODE', store, async () => Response.json({ approximate_member_count: 10, approximate_presence_count: 2 }), 0);
+  const down = async () => new Response('x', { status: 500 });
+  assert.deepEqual(await d.discordStats('https://discord.gg/OTHERCODE', store, down, 10 * 60 * 1000), { members: 10, online: 2 });
+  assert.equal(await d.discordStats('https://discord.gg/NEVERSEEN', memoryStore(), down), null);
+
+  const hook = 'https://discord.com/api/webhooks/123456789/abc-DEF_ghi';
+  assert.equal(d.webhookUrl({ DISCORD_WEBHOOK_URL: hook }), hook);
+  assert.equal(d.webhookUrl({ DISCORD_WEBHOOK_URL: 'https://exemple.fr/hook' }), null);
+  assert.equal(d.webhookUrl({}), null);
+
+  let sent;
+  await d.notifyApplication(hook, { roblox: 'Joueur_1', discord: 'joueur', position: 'Modérateur', availability: 'Le soir', motivation: '@everyone '.repeat(300), id: 'x', createdAt: new Date().toISOString(), status: 'nouvelle', note: '' }, 'https://site.fr', async (url, init) => { sent = { url, body: JSON.parse(init.body) }; return new Response(null, { status: 204 }); });
+  assert.equal(sent.url, hook);
+  assert.deepEqual(sent.body.allowed_mentions, { parse: [] });
+  assert.ok(sent.body.embeds[0].fields.every((f) => f.value.length <= 1024));
+  await assert.rejects(d.notifyApplication(hook, {}, 'https://site.fr', async () => new Response(null, { status: 404 })));
+});

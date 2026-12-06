@@ -2,6 +2,7 @@ import { applicationSchema } from '../shared/schema';
 import { resolvePage } from '../pages';
 import type { ApplyState } from '../pages/Apply';
 import { loadContent, saveApplication } from './data';
+import { notifyApplication, webhookUrl } from './discord';
 import { HttpError, html, readBody } from './http';
 import { renderPage } from './render';
 import type { Context } from './app';
@@ -35,6 +36,11 @@ export async function submitApplication(request: Request, ctx: Context, origin: 
     return reply({ error: 'Les candidatures sont momentanément complètes. Contactez l’équipe sur Discord.', values }, 503);
   }
   const { consent: _consent, ...data } = parsed.data;
-  await saveApplication(ctx.store, { ...data, id: crypto.randomUUID(), createdAt: new Date().toISOString(), status: 'nouvelle', note: '' });
+  const application = { ...data, id: crypto.randomUUID(), createdAt: new Date().toISOString(), status: 'nouvelle' as const, note: '' };
+  await saveApplication(ctx.store, application);
+  // Notification Discord : en arrière-plan, un échec n'empêche jamais l'enregistrement de la candidature.
+  const hook = webhookUrl(ctx.env as Record<string, unknown>);
+  if (hook) ctx.waitUntil(notifyApplication(hook, application, origin).catch((error) => console.error('Webhook candidature :', (error as Error).message)));
+  else console.error('Webhook candidature : aucune adresse configurée (DISCORD_WEBHOOK_URL).');
   return done();
 }
