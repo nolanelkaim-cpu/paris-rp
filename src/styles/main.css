@@ -63,7 +63,7 @@
   .site-header-home:not(.is-scrolled) { background: linear-gradient(180deg, rgb(8 9 13 / .7), transparent); }
   .site-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 4.5rem; }
   .site-nav { display: flex; align-items: center; gap: .1rem; }
-  .site-nav a:not(.btn) { position: relative; padding: .5rem .6rem; font-size: .7rem; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: rgb(244 239 230 / .78); transition: color .2s; }
+  .site-nav a:not(.btn) { position: relative; padding: .5rem .5rem; font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: rgb(244 239 230 / .78); transition: color .2s; }
   .site-nav a:not(.btn)::after { content: ""; position: absolute; left: .6rem; right: .6rem; bottom: .15rem; height: 1px; background: var(--color-or); scale: 0 1; transition: scale .3s; transform-origin: left; }
   .site-nav a:not(.btn):hover { color: var(--color-or-clair); }
   .site-nav a:not(.btn):hover::after, .site-nav a[aria-current="page"]::after { scale: 1 1; }
@@ -157,6 +157,10 @@
   .stats-list strong { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1; color: var(--color-or-clair); }
   .stats-list span { margin-top: .35rem; font-size: .68rem; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: var(--color-mist); }
   .stats-cta { text-align: center; }
+  .stats-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  .stats-grid li { display: grid; gap: .4rem; padding: 2rem 1.5rem; border: 1px solid var(--color-line); border-top: 2px solid var(--color-or); border-radius: 2px; background: linear-gradient(180deg, var(--color-surface), var(--color-panel)); }
+  .stats-grid strong { font-family: var(--font-display); font-size: clamp(2.8rem, 6vw, 4.2rem); line-height: 1; color: var(--color-or-clair); }
+  .stats-grid span { font-size: .72rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--color-mist); }
 
   /* L'univers */
   .universe { background: radial-gradient(70rem 36rem at 90% 0%, rgb(126 162 255 / .09), transparent), radial-gradient(60rem 30rem at 0% 100%, rgb(207 169 90 / .08), transparent); }

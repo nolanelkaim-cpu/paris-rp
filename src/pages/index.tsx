@@ -1,7 +1,7 @@
 /** Table des pages publiques : ajoutez ici une future page (espace joueur, statistiques…). */
 import type { ReactNode } from 'react';
 import type { Content } from '../shared/schema';
-import { About, FinalCta, Stats, Faq, Gallery, Hero, Jobs, NewsList, PageHero, Team, publishedNews } from '../components/sections';
+import { About, FinalCta, Stats, StatsPage, Faq, Gallery, Hero, Jobs, NewsList, PageHero, Team, publishedNews } from '../components/sections';
 import type { DiscordStats } from '../server/discord';
 import { Contact } from './Contact';
 import { JobDetail } from './JobDetail';
@@ -31,6 +31,8 @@ export function resolvePage(path: string, content: Content, applyState: ApplySta
           </>
         ),
       };
+    case '/statistiques':
+      return { title: 'Statistiques | PARIS RP', description: 'La communauté Paris RP en chiffres : membres Discord, métiers, équipe et actualités.', body: <><StatsPage content={content} stats={stats} /><FinalCta content={content} /></> };
     case '/metiers':
       return { title: 'Services et métiers | PARIS RP', description: content.jobs.intro, body: <><Jobs content={content} page /><FinalCta content={content} /></> };
     case '/galerie':

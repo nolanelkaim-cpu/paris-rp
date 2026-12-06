@@ -51,7 +51,7 @@ export function createApp() {
       return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${origin}${p}</loc></url>`).join('')}</urlset>`, { headers: { 'content-type': 'application/xml; charset=utf-8' } });
     }
 
-    const stats = path === '/' ? await discordStats(content.links.discord, ctx.store) : null;
+    const stats = path === '/' || path === '/statistiques' ? await discordStats(content.links.discord, ctx.store) : null;
     const page = resolvePage(path, content, { sent: url.searchParams.get('envoyee') === '1' }, stats);
     return html(renderPage(page, content, path, origin), page.status ?? 200);
   }

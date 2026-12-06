@@ -10,6 +10,7 @@ export const NAV = [
   { href: '/actualites', label: 'Actualités' },
   { href: '/equipe', label: 'Équipe' },
   { href: '/candidature', label: 'Candidatures' },
+  { href: '/statistiques', label: 'Statistiques' },
   { href: '/faq', label: 'FAQ' },
 ];
 

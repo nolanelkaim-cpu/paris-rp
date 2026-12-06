@@ -102,9 +102,40 @@ export function Stats({ stats, links }: { stats: { members: number; online: numb
       <ul className="wrap stats-list">
         <li><strong>{fmt(stats.members)}</strong><span>Membres Discord</span></li>
         {stats.online > 0 && <li><strong>{fmt(stats.online)}</strong><span>En ligne maintenant</span></li>}
+        <li className="stats-cta"><a href="/statistiques" className="btn btn-ghost btn-sm">Toutes les statistiques</a></li>
         <li className="stats-cta"><ExternalLink href={links.discord} className="btn btn-ghost btn-sm"><Icon name="discord" /> Rejoindre le Discord</ExternalLink></li>
       </ul>
     </section>
+  );
+}
+
+/** Page Statistiques : uniquement des chiffres réels (Discord en direct, contenu publié du site). */
+export function StatsPage({ content, stats }: { content: Content; stats: { members: number; online: number } | null }) {
+  const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n);
+  const jobs = content.jobs.items.filter((j) => j.visible);
+  const figures: { label: string; value: string }[] = [
+    ...(stats ? [{ label: 'Membres Discord', value: fmt(stats.members) }, { label: 'En ligne maintenant', value: fmt(stats.online) }] : []),
+    { label: 'Métiers et services', value: fmt(jobs.length) },
+    { label: 'Recrutements ouverts', value: fmt(jobs.filter((j) => j.recruiting === 'ouvert').length) },
+    { label: 'Membres de l’équipe', value: fmt(content.team.members.filter((m) => m.name).length) },
+    { label: 'Actualités publiées', value: fmt(content.news.items.filter((n) => n.published).length) },
+  ];
+  return (
+    <>
+      <PageHero id="stats-titre" title="Statistiques" eyebrow="La communauté en chiffres" intro="Des chiffres réels, mis à jour automatiquement : aucun nombre n’est inventé." />
+      <section className="section section-body" aria-labelledby="stats-titre">
+        <div className="wrap">
+          <ul className="stats-grid">
+            {figures.map((f) => <li key={f.label} className="reveal"><strong>{f.value}</strong><span>{f.label}</span></li>)}
+          </ul>
+          {!stats && <p className="empty mt-6">Les statistiques Discord sont momentanément indisponibles.</p>}
+          <div className="callout mt-12">
+            <p>Les chiffres Discord sont lus sur l’invitation officielle et actualisés toutes les 5 minutes.</p>
+            <PlatformButton platform="discord" links={content.links} variant="primary" />
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 
