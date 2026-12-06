@@ -324,3 +324,14 @@ test('Statistiques en direct : Roblox, YouTube, TikTok (sources simulées) et pa
   const page = await (await call('/statistiques')).text();
   assert.match(page, /Statistiques/);
 });
+
+test('Équipe : nouvelles fonctions de responsables, affichées dans leur groupe', async () => {
+  const draft = await content();
+  const roles = ['Responsable illégal', 'Responsable staff', 'Responsable sécurité', 'Responsable gestion'];
+  draft.team.members.push(...roles.map((role, i) => ({ id: `resp-${i}`, name: `Resp${i}`, role, avatar: '', bio: '' })));
+  const saved = await call('/api/admin/content', { method: 'PUT', body: draft });
+  assert.equal(saved.status, 200);
+  const page = await (await call('/equipe')).text();
+  assert.match(page, />Responsables</);
+  for (const role of roles) assert.ok(page.includes(role), role);
+});

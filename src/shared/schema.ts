@@ -18,7 +18,7 @@ export const JOB_STATUSES = { disponible: 'Disponible en jeu', bientot: 'Bientô
 export const NEWS_CATEGORIES = ['Mise à jour', 'Annonce', 'Événement', 'Communauté', 'Recrutement', 'Session RP', 'Nouveauté'] as const;
 export const RECRUITING_STATUSES = { ouvert: 'Recrutement ouvert', ferme: 'Recrutement fermé', 'a-confirmer': 'Recrutement à confirmer' } as const;
 export const GALLERY_CATEGORIES = ['Captures du jeu', 'Véhicules', 'Bâtiments', 'Interventions RP', 'Services publics', 'Décors de Paris'] as const;
-export const TEAM_ROLES = ['Fondateur', 'Co-fondateur', 'Développeur', 'Administrateur', 'Modérateur', 'Responsable de service'] as const;
+export const TEAM_ROLES = ['Fondateur', 'Co-fondateur', 'Développeur', 'Administrateur', 'Modérateur', 'Responsable de service', 'Responsable illégal', 'Responsable staff', 'Responsable sécurité', 'Responsable gestion'] as const;
 
 export const contentSchema = z.object({
   revision: z.number().int().nonnegative(),

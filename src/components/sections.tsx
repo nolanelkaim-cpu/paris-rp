@@ -376,6 +376,7 @@ export function NewsList({ content, page = false }: { content: Content; page?: b
 const TEAM_GROUPS: { title: string; roles: string[] }[] = [
   { title: 'Fondateurs', roles: ['Fondateur'] },
   { title: 'Direction', roles: ['Co-fondateur', 'Responsable de service'] },
+  { title: 'Responsables', roles: ['Responsable illégal', 'Responsable staff', 'Responsable sécurité', 'Responsable gestion'] },
   { title: 'Administrateurs', roles: ['Administrateur'] },
   { title: 'Modérateurs', roles: ['Modérateur'] },
   { title: 'Développeurs', roles: ['Développeur'] },
