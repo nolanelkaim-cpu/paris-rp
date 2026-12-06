@@ -8,11 +8,16 @@ export const defaultContent: Content = contentSchema.parse(defaults);
  * Contenu publié : celui enregistré par l'administration, sinon content/default.json.
  * Les rubriques ajoutées par une future version sont complétées avec les valeurs par défaut.
  */
+/** Anciennes invitations Discord : remplacées par l'invitation officielle actuelle, même si l'ancienne est enregistrée. */
+const OLD_DISCORD = /^https?:\/\/(?:www\.)?discord\.gg\/(?:K6VXe2UcX6|v3PZvBJXG)\/?$/;
+
 export async function loadContent(store: Store): Promise<Content> {
   const raw = await store.getText('content');
   if (!raw) return defaultContent;
   try {
-    return contentSchema.parse({ ...defaultContent, ...JSON.parse(raw) });
+    const content = contentSchema.parse({ ...defaultContent, ...JSON.parse(raw) });
+    if (OLD_DISCORD.test(content.links.discord)) content.links.discord = defaultContent.links.discord;
+    return content;
   } catch (error) {
     // On échoue explicitement : afficher les valeurs par défaut risquerait d'écraser les données.
     console.error('Contenu enregistré invalide :', error);

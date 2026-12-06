@@ -281,3 +281,12 @@ test('Discord : statistiques du serveur et webhook des candidatures', async () =
   assert.ok(sent.body.embeds[0].fields.every((f) => f.value.length <= 1024));
   await assert.rejects(d.notifyApplication(hook, {}, 'https://site.fr', async () => new Response(null, { status: 404 })));
 });
+
+test('ancienne invitation Discord enregistrée : remplacée par la nouvelle', async () => {
+  const draft = await content();
+  draft.links.discord = 'https://discord.gg/K6VXe2UcX6';
+  assert.equal((await call('/api/admin/content', { method: 'PUT', body: draft })).status, 200);
+  const page = await (await call('/')).text();
+  assert.ok(page.includes('discord.gg/9ugBszVnaM'));
+  assert.ok(!page.includes('K6VXe2UcX6'));
+});
