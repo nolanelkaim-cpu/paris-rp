@@ -45,6 +45,21 @@ async function cached(key: keyof typeof ttl, id: string, store: Store, now: numb
 export const robloxGroupId = (link: string) => link.match(/\/(?:g|groups?)\/(\d{3,12})/)?.[1] ?? null;
 export const tiktokHandle = (link: string) => link.match(/tiktok\.com\/@([\w.]{2,40})/i)?.[1] ?? null;
 
+/** « 1 abonné », « 54 abonnés », « 1,2 k abonnés », « 2,5 M d’abonnés » → nombre (arrondi par YouTube au-delà de 1 000). */
+export const parseYouTubeSubscribers = (html: string): number | null => {
+  const text = html.match(/"subscriberCountText"[\s\S]{0,400}?"simpleText"\s*:\s*"([^"]+)"/)?.[1]
+    ?? html.match(/"label"\s*:\s*"([^"]*abonn[^"]*)"/i)?.[1];
+  if (!text) return null;
+  const match = text.replace(/[\u00a0\u202f]/g, ' ').match(/(\d[\d\s.,]*)\s*(k|m|md|mil|mio)?/i);
+  if (!match) return null;
+  const unit = (match[2] ?? '').toLowerCase();
+  const raw = match[1]!.trim();
+  const number = unit ? Number(raw.replace(/\s/g, '').replace(',', '.')) : Number(raw.replace(/[\s.,]/g, ''));
+  if (!Number.isFinite(number)) return null;
+  const factor = unit === 'k' || unit === 'mil' ? 1e3 : unit === 'm' || unit === 'mio' ? 1e6 : unit === 'md' ? 1e9 : 1;
+  return Math.round(number * factor);
+};
+
 export const parseTikTokFollowers = (html: string): number | null => {
   const match = html.match(/"followerCount"\s*:\s*(\d+)/);
   return match ? Number(match[1]) : null;
@@ -64,14 +79,25 @@ export async function siteStats(content: Content, env: SocialEnv, store: Store, 
       if (!r.ok) throw new Error(`Roblox ${r.status}`);
       return Number(((await r.json()) as { memberCount?: unknown }).memberCount);
     }) : null,
-    ytKey ? cached('youtube', ytHandle, store, now, async () => {
-      const r = await get(`https://www.googleapis.com/youtube/v3/channels?part=statistics&forHandle=${encodeURIComponent(ytHandle)}&key=${encodeURIComponent(ytKey)}`);
-      if (!r.ok) throw new Error(`YouTube ${r.status}`);
-      const data = (await r.json()) as { items?: { statistics?: { subscriberCount?: unknown; hiddenSubscriberCount?: boolean } }[] };
-      const stats = data.items?.[0]?.statistics;
-      if (!stats || stats.hiddenSubscriberCount) throw new Error('abonnés non disponibles');
-      return Number(stats.subscriberCount);
-    }) : null,
+    cached('youtube', ytHandle, store, now, async () => {
+      // 1) API officielle si une clé est configurée ; 2) sinon (ou en cas d'échec) lecture de la page publique de la chaîne.
+      if (ytKey) {
+        try {
+          const r = await get(`https://www.googleapis.com/youtube/v3/channels?part=statistics&forHandle=${encodeURIComponent(ytHandle)}&key=${encodeURIComponent(ytKey)}`);
+          if (!r.ok) throw new Error(`YouTube ${r.status}`);
+          const data = (await r.json()) as { items?: { statistics?: { subscriberCount?: unknown; hiddenSubscriberCount?: boolean } }[] };
+          const stats = data.items?.[0]?.statistics;
+          if (stats && !stats.hiddenSubscriberCount && Number.isFinite(Number(stats.subscriberCount))) return Number(stats.subscriberCount);
+        } catch (error) {
+          console.error('API YouTube en échec, lecture de la page publique :', (error as Error).message);
+        }
+      }
+      const r = await get(`https://www.youtube.com/@${encodeURIComponent(ytHandle)}`, { 'user-agent': UA, 'accept-language': 'fr-FR,fr;q=0.9', cookie: 'SOCS=CAESEwgDEgk0ODE3Nzk3MjQaAmVuIAEaBgiA_LyaBg; CONSENT=YES+1' });
+      if (!r.ok) throw new Error(`YouTube page ${r.status}`);
+      const n = parseYouTubeSubscribers(await r.text());
+      if (n === null) throw new Error('compteur introuvable dans la page');
+      return n;
+    }),
     handle ? cached('tiktok', handle, store, now, async () => {
       const r = await get(`https://www.tiktok.com/@${handle}`, { 'user-agent': UA, 'accept-language': 'fr-FR,fr;q=0.9' });
       if (!r.ok) throw new Error(`TikTok ${r.status}`);

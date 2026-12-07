@@ -300,6 +300,12 @@ test('Statistiques en direct : Roblox, YouTube, TikTok (sources simulées) et pa
   assert.equal(sx.tiktokHandle('https://www.tiktok.com/@parisrp_roblox?_r=1'), 'parisrp_roblox');
   assert.equal(sx.parseTikTokFollowers('x{"followerCount":4321,"heartCount":9}'), 4321);
   assert.equal(sx.parseTikTokFollowers('rien'), null);
+  const yt = (t) => `{"subscriberCountText":{"accessibility":{"accessibilityData":{"label":"x"}},"simpleText":"${t}"}}`;
+  assert.equal(sx.parseYouTubeSubscribers(yt('1 abonné')), 1);
+  assert.equal(sx.parseYouTubeSubscribers(yt('54 abonnés')), 54);
+  assert.equal(sx.parseYouTubeSubscribers(yt('1,2 k abonnés')), 1200);
+  assert.equal(sx.parseYouTubeSubscribers(yt('2,5 M d’abonnés')), 2500000);
+  assert.equal(sx.parseYouTubeSubscribers('rien'), null);
   const mem = () => { const m = new Map(); return { getText: async (k) => m.get(k) ?? null, put: async (k, v) => void m.set(k, String(v)), getBytes: async () => null, delete: async () => {}, list: async () => [] }; };
   const fake = async (url) => {
     url = String(url);
@@ -315,6 +321,8 @@ test('Statistiques en direct : Roblox, YouTube, TikTok (sources simulées) et pa
   // Sans clé YouTube et avec TikTok en échec : ces deux compteurs sont masqués, les autres restent.
   const partial = await sx.siteStats({ links }, {}, mem(), async (u) => (String(u).includes('tiktok') ? new Response('', { status: 403 }) : fake(u)), 2e12);
   assert.equal(partial.youtube, undefined);
+  const viaPage = await sx.siteStats({ links }, {}, mem(), async (u) => (String(u).includes('youtube.com/@') ? new Response(yt('7 abonnés')) : fake(u)), 3e12);
+  assert.equal(viaPage.youtube.subscribers, 7);
   assert.equal(partial.tiktok, undefined);
   assert.equal(partial.roblox.members, 111);
 
