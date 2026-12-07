@@ -382,6 +382,20 @@ const TEAM_GROUPS: { title: string; roles: string[] }[] = [
   { title: 'Développeurs', roles: ['Développeur'] },
 ];
 
+/** Descriptions génériques affichées quand un membre n'a pas de bio saisie dans l'administration. */
+const ROLE_BIOS: Record<string, string> = {
+  'Fondateur': 'À l’origine de Paris RP, il porte la vision du serveur et veille à son avenir.',
+  'Co-fondateur': 'Il épaule la direction et participe aux grandes décisions du serveur.',
+  'Développeur': 'Il construit et améliore la ville, les scripts et les véhicules du jeu.',
+  'Administrateur': 'Il garantit le bon fonctionnement du serveur et le respect du règlement.',
+  'Modérateur': 'Il veille à une ambiance saine et accompagne les joueurs en jeu et sur Discord.',
+  'Responsable de service': 'Il encadre un service public et forme ses équipes au RolePlay.',
+  'Responsable illégal': 'Il supervise les activités illégales fictives et leur équilibre en jeu.',
+  'Responsable staff': 'Il recrute, forme et coordonne l’équipe du staff.',
+  'Responsable sécurité': 'Il assure la sécurité du serveur et lutte contre les abus.',
+  'Responsable gestion': 'Il organise le fonctionnement interne et le suivi de la communauté.',
+};
+
 export function Team({ content, page = false }: { content: Content; page?: boolean }) {
   const { team } = content;
   const groups = TEAM_GROUPS.map((g) => ({ title: g.title, members: team.members.filter((m) => g.roles.includes(m.role)) })).filter((g) => g.members.length);
@@ -402,7 +416,7 @@ export function Team({ content, page = false }: { content: Content; page?: boole
                     )}
                     <h4 className={`member-name ${m.name ? '' : 'is-empty'}`}>{m.name || 'Pseudo à venir'}</h4>
                     <p className="role">{m.role}</p>
-                    {m.bio && <p className="mt-3 text-sm text-mist">{m.bio}</p>}
+                    {(m.bio || ROLE_BIOS[m.role]) && <p className="mt-3 text-sm text-mist">{m.bio || ROLE_BIOS[m.role]}</p>}
                   </li>
                 ))}
               </ul>
