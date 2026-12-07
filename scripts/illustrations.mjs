@@ -252,4 +252,92 @@ const layer = (name, body, title) => writeFileSync(`${out}${name}.svg`, `<svg xm
   writeFileSync(`${out}pluie.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><title>Pluie</title>${rain}</svg>`);
 }
 
+/* ---------- Affiches « métiers » : rendu cinématique, personnages de dos ---------- */
+const posterDefs = `<defs>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9cfdc"/><stop offset=".55" stop-color="#8d95a8"/><stop offset="1" stop-color="#e9edf5"/></linearGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070d" stop-opacity="0"/><stop offset=".55" stop-color="#05070d" stop-opacity=".92"/><stop offset="1" stop-color="#05070d"/></linearGradient>
+<filter id="blur8" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+<filter id="blur22" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>`;
+
+/** Avatar en blocs vu de dos : casque/casquette, gilet avec écusson, antenne radio. */
+const backBlocky = (x, base, s, o) => {
+  const { skin = '#e6b98f', shirt, legs, patch, hat = 'helmet', hatColor = '#0d1224', strips = '', dim = 1 } = o;
+  let g = rect(-24, -48, 22, 48, legs) + rect(2, -48, 22, 48, legs) + rect(-26, -6, 24, 10, '#07090f') + rect(2, -6, 24, 10, '#07090f');
+  g += rect(-30, -104, 60, 60, shirt) + rect(-50, -104, 20, 56, shirt) + rect(30, -104, 20, 56, shirt);
+  g += rect(-50, -54, 20, 12, skin) + rect(30, -54, 20, 12, skin) + strips;
+  g += rect(-30, -104, 60, 8, '#000', 'opacity=".25"') + rect(-26, -100, 52, 34, '#000', 'opacity=".28"', ) ;
+  if (patch) g += rect(-22, -86, 44, 20, '#0b0e18') + `<text x="0" y="-71" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="${patch.length > 7 ? 9.5 : 14}" fill="#c9cdf0">${patch}</text>`;
+  g += rect(-9, -112, 18, 10, skin);
+  g += rect(-19, -148, 38, 38, skin);
+  if (hat === 'helmet') g += path('M-24 -108v-26q0 -26 24 -26t24 26v26q0 4 -4 4h-40q-4 0 -4 -4Z', hatColor) + rect(-16, -142, 32, 18, '#000', 'opacity=".35" rx="3"');
+  if (hat === 'cap') g += path('M-23 -134q0 -24 23 -24t23 24v8h-46Z', hatColor) + rect(-23, -130, 46, 8, '#000', 'opacity=".3"');
+  if (hat === 'hair') g += path('M-21 -134q0 -22 21 -22t21 22v18h-6v-8h-30v8h-6Z', hatColor);
+  if (hat === 'hood') g += path('M-26 -104v-34q0 -28 26 -28t26 28v34l-10 -6h-32Z', hatColor) + rect(-4, -150, 8, 40, '#000', 'opacity=".25"');
+  g += rect(-52, -90, 4, 8, '#000', 'opacity=".2"') + rect(34, -112, 4, -30, '#0b0e18', ) ;
+  g += rect(26, -150, 3, 40, '#0b0e18');
+  g += rect(-50, -104, 100, 60, 'url(#shade)', 'opacity=".9"') + rect(-19, -148, 38, 38, 'url(#shade)', 'opacity=".5"');
+  return `<g transform="translate(${x} ${base}) scale(${s})" opacity="${dim}">${g}</g>`;
+};
+
+const laurel = (cx, cy, dir, col = '#d5d9e4') => {
+  let l = '';
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8, a = -70 + t * 140;
+    const px = cx + dir * (Math.cos((a * Math.PI) / 180) * 70 - 70) * -1, py = cy + Math.sin((a * Math.PI) / 180) * 120;
+    l += `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="9" ry="24" transform="rotate(${(dir * (a * 0.55 + 20)).toFixed(0)} ${px.toFixed(1)} ${py.toFixed(1)})" fill="${col}" opacity=".9"/>`;
+  }
+  return l;
+};
+
+const poster = (name, o) => {
+  seed = name.length * 3571 + 11;
+  const w = 1200, h = 800;
+  const [c1, c2] = o.lights;
+  let b = sky(w, h);
+  b += circle(980, 350, 380, 'url(#glow)', 'opacity=".45"');
+  b += skyline(-20, 420, 640, 160, 300, '#151b2c', '#0d1220', 0.55);
+  b += building(-10, 680, 330, 520, '#26304a', '#121829', 0.65);
+  if (o.eiffel !== false) b += eiffel(990, 680, 700);
+  b += skyline(780, w + 20, 640, 90, 160, '#10151f', '#0b0f19', 0.35);
+  b += tree(60, 700, 70) + tree(1150, 680, 55);
+  if (o.heli) b += `<g transform="translate(250 175)"><path d="M0 40q0 -22 38 -26l60 -4q30 0 40 18l30 6l-2 6l-30 -2q-10 22 -50 22h-50q-36 0 -36 -20Z" fill="#101a38"/><rect x="40" y="-2" width="120" height="3" fill="#cfd5e8"/><rect x="60" y="2" width="4" height="12" fill="#101a38"/><rect x="-30" y="34" width="40" height="4" fill="#101a38"/><circle cx="60" cy="44" r="22" fill="url(#glow)" opacity=".7"/><path d="M60 52L40 190H130Z" fill="#fff" opacity=".12"/></g>`;
+  b += rect(0, 560, w, 240, 'url(#floor)');
+  b += circle(80, 700, 260, c1 === '#4f8cff' ? 'url(#blueglow)' : 'url(#glow)', 'opacity=".55"') + circle(1120, 700, 260, 'url(#redglow)', 'opacity=".55"');
+  if (o.vehicle) b += `<g opacity=".95">${vehicle(o.vx ?? 800, 600, o.vs ?? 1.7, o.vehicle)}</g>`;
+  b += backBlocky(290, 590, 2.05, { ...o.char, dim: 0.75 });
+  b += backBlocky(590, 600, 2.85, o.char2 ?? o.char);
+  b += rect(0, 540, w, 260, 'url(#floor)', 'opacity=".7"');
+  // en-tête
+  b += `<text x="600" y="62" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-style="italic" font-weight="900" font-size="46" fill="url(#metal)" stroke="#05070d" stroke-width="2">PARIS RP</text>`;
+  b += rect(500, 78, 66, 9, '#2f58d6', 'transform="skewX(-25) translate(34 0)"') + rect(566, 78, 66, 9, '#f2f3f7', 'transform="skewX(-25) translate(34 0)"') + rect(632, 78, 66, 9, '#d71920', 'transform="skewX(-25) translate(34 0)"');
+  // titre
+  const fs = o.title.length > 8 ? 150 : 200, tl = Math.min(900, o.title.length * (fs * 0.62));
+  const t = (extra) => `<text x="600" y="${620 + fs * 0.36}" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="${fs}" textLength="${tl}" lengthAdjust="spacingAndGlyphs" ${extra}>${o.title}</text>`;
+  b += `<g filter="url(#blur22)" opacity=".9">${t(`fill="${c1}" stroke="${c1}" stroke-width="22"`)}</g>`;
+  b += t('fill="#0a0d18" stroke="#0a0d18" stroke-width="26" stroke-linejoin="round"');
+  b += t(`fill="none" stroke="${c1}" stroke-width="14" stroke-linejoin="round" opacity=".85"`);
+  b += t('fill="url(#metal)" stroke="#aeb4c6" stroke-width="2"');
+  b += laurel(600 - tl / 2 - 40, 640, 1) + laurel(600 + tl / 2 + 40, 640, -1);
+  b += `<text x="600" y="${620 + fs * 0.36 + 62}" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-style="italic" font-weight="900" font-size="34" textLength="${Math.min(560, o.sub.length * 24)}" lengthAdjust="spacingAndGlyphs" fill="url(#metal)" stroke="#05070d" stroke-width="3" paint-order="stroke">${o.sub}</text>`;
+  b += rect(430, 770, 100, 9, '#2f58d6', 'transform="skewX(-25) translate(34 0)"') + rect(530, 770, 100, 9, '#f2f3f7', 'transform="skewX(-25) translate(34 0)"') + rect(630, 770, 100, 9, '#d71920', 'transform="skewX(-25) translate(34 0)"');
+  // vignettage
+  b += `<rect width="${w}" height="${h}" fill="none" stroke="#000" stroke-width="40" opacity=".35" filter="url(#blur22)"/>`;
+  svg(name, w, h, posterDefs + b, `Illustration : ${o.alt}`);
+};
+
+const refl = '<rect x="-30" y="-96" width="60" height="7" fill="#e9ecf3" opacity=".9"/><rect x="-30" y="-78" width="60" height="7" fill="#e9ecf3" opacity=".9"/>';
+const P = {
+  police: { title: 'POLICE', sub: 'POLICE NATIONALE', alt: 'policiers de dos devant une voiture de police', lights: ['#2f6bff', '#d71920'], heli: true, char: { shirt: '#111a3a', legs: '#0b1226', patch: 'POLICE', hat: 'helmet', hatColor: '#0b1020' }, vehicle: { body: '#e9ebf2', stripe: '#1f4fb8', beacon: '#4f8cff', label: 'POLICE NATIONALE' } },
+  pompiers: { title: 'POMPIERS', sub: 'SAPEURS-POMPIERS DE PARIS', alt: 'pompiers de dos devant un camion rouge', lights: ['#ff7a1a', '#d71920'], char: { shirt: '#1c1e28', legs: '#1c1e28', patch: 'POMPIERS', hat: 'helmet', hatColor: '#c4161c', strips: '<rect x="-30" y="-64" width="60" height="7" fill="#e8a21e"/><rect x="-30" y="-50" width="60" height="7" fill="#e8a21e"/>' }, vehicle: { body: '#c4161c', stripe: '#f2f3f7', type: 'truck', beacon: '#4f8cff', label: 'SECOURS' }, vx: 700, vs: 1.55 },
+  samu: { title: 'SAMU', sub: 'SECOURS MÉDICAL', alt: 'secouristes de dos devant une ambulance', lights: ['#2f6bff', '#d71920'], char: { shirt: '#d4501f', legs: '#26304a', patch: 'SAMU', hat: 'hair', hatColor: '#2a1b14', strips: refl }, vehicle: { body: '#eef0f5', stripe: '#e0a114', type: 'van', beacon: '#4f8cff', label: 'SAMU' }, vx: 760, vs: 1.6 },
+  gendarmerie: { title: 'GENDARMERIE', sub: 'GENDARMERIE NATIONALE', alt: 'gendarmes de dos devant un fourgon', lights: ['#2f6bff', '#d71920'], char: { shirt: '#142258', legs: '#0c1230', patch: 'GENDARMERIE', hat: 'cap', hatColor: '#0c1230' }, vehicle: { body: '#1b2f66', stripe: '#e9ebf2', type: 'van', beacon: '#4f8cff', label: 'GENDARMERIE' }, vx: 760, vs: 1.6 },
+  dir: { title: 'DIR', sub: 'ROUTES ET INTERVENTION', alt: 'agents routiers de dos devant un camion', lights: ['#ffb020', '#ff7a1a'], char: { shirt: '#2a2f3a', legs: '#20242e', patch: 'DIR', hat: 'helmet', hatColor: '#e8e8ee', strips: '<rect x="-30" y="-104" width="60" height="60" fill="#d7b81a" opacity=".92"/>' + refl }, vehicle: { body: '#e0a114', stripe: '#2a2f3a', type: 'truck', beacon: '#ffb020', label: 'DIR' }, vx: 700, vs: 1.55 },
+  ratp: { title: 'RATP', sub: 'TRANSPORTS DE PARIS', alt: 'agents des transports de dos devant un bus', lights: ['#19b27a', '#2f6bff'], char: { shirt: '#17624a', legs: '#1b2438', patch: 'RATP', hat: 'cap', hatColor: '#10241d' }, vehicle: { body: '#e9ebf2', stripe: '#19b27a', type: 'van', beacon: '#19b27a', label: 'BUS' }, vx: 760, vs: 1.6 },
+  citoyens: { title: 'CITOYENS', sub: 'VIVEZ PARIS', alt: 'citoyens de dos dans une rue de Paris', lights: ['#f0b24a', '#d71920'], char: { shirt: '#a8312f', legs: '#2b2f40', hat: 'hair', hatColor: '#2b1d16' }, char2: { shirt: '#3b5aa8', legs: '#2b2f40', hat: 'hair', hatColor: '#d6b25e' }, vehicle: { body: '#8b1f2b', stripe: '#e9ebf2', beacon: null }, vx: 780, vs: 1.55 },
+  illegal: { title: 'ILLÉGAL', sub: 'LA RUE NE PARDONNE PAS', alt: 'silhouettes encapuchonnées dans une ruelle', lights: ['#ff2a4d', '#8a2bff'], eiffel: false, char: { shirt: '#14141c', legs: '#0c0c12', hat: 'hood', hatColor: '#0e0e15', skin: '#b98d6b' }, vehicle: { body: '#14141a', stripe: '#ff2a4d', beacon: null }, vx: 780, vs: 1.6 },
+};
+for (const [n, o] of Object.entries(P)) poster(n, o);
+
 console.log('Illustrations générées dans public/images/');
