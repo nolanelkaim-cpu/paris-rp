@@ -11,12 +11,34 @@ export const defaultContent: Content = contentSchema.parse(defaults);
 /** Anciennes invitations Discord : remplacées par l'invitation officielle actuelle, même si l'ancienne est enregistrée. */
 const OLD_DISCORD = /^https?:\/\/(?:www\.)?discord\.gg\/(?:K6VXe2UcX6|v3PZvBJXG)\/?$/;
 
+/** Nouvelles affiches des métiers : appliquées une seule fois (ensuite, l'administration reste maîtresse des images). */
+const METIER_IMAGES: [RegExp, string][] = [
+  [/police/i, 'police'], [/pompier/i, 'pompiers'], [/samu|médical|medical/i, 'samu'], [/gendarm/i, 'gendarmerie'],
+  [/^\s*dir\b|routes/i, 'dir'], [/ratp|transport/i, 'ratp'], [/illégal|illegal/i, 'illegal'], [/^\s*citoyens?\s*$/i, 'citoyens'],
+];
+const METIERS_FLAG = 'migration:metiers-affiches-v1';
+
+async function migrateMetierImages(store: Store, content: Content) {
+  if (await store.getText(METIERS_FLAG)) return;
+  for (const job of content.jobs.items) {
+    const hit = METIER_IMAGES.find(([re]) => re.test(job.title) || re.test(job.id));
+    if (hit) job.image = `/images/metiers/${hit[1]}.jpg`;
+  }
+  await saveContent(store, content);
+  await store.put(METIERS_FLAG, '1');
+}
+
 export async function loadContent(store: Store): Promise<Content> {
   const raw = await store.getText('content');
   if (!raw) return defaultContent;
   try {
     const content = contentSchema.parse({ ...defaultContent, ...JSON.parse(raw) });
     if (OLD_DISCORD.test(content.links.discord)) content.links.discord = defaultContent.links.discord;
+    try {
+      await migrateMetierImages(store, content);
+    } catch (error) {
+      console.error('Migration des images de métiers ignorée :', error);
+    }
     return content;
   } catch (error) {
     // On échoue explicitement : afficher les valeurs par défaut risquerait d'écraser les données.
