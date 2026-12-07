@@ -140,6 +140,23 @@ const svg = (name, w, h, body, title) => writeFileSync(`${out}${name}.svg`, `<sv
   svg('paris-panorama', W, H, b, 'Illustration : Paris à la tombée de la nuit, la Seine et la tour Eiffel');
 }
 
+
+/** Personnage « blocs » façon avatars Roblox (créé pour ce site, sans reprendre de marque ni de personnage). */
+const blocky = (x, base, s, o = {}) => {
+  const skin = o.skin ?? '#e6b98f', shirt = o.shirt ?? '#3b5aa8', legs = o.legs ?? '#26304f';
+  let g = rect(-22, -44, 20, 44, legs) + rect(2, -44, 20, 44, legs) + rect(-22, -4, 20, 8, '#10131c') + rect(2, -4, 20, 8, '#10131c');
+  g += rect(-26, -96, 52, 54, shirt) + rect(-44, -96, 18, 50, o.sleeve ?? shirt) + rect(26, -96, 18, 50, o.sleeve ?? shirt);
+  g += rect(-44, -50, 18, 10, skin) + rect(26, -50, 18, 10, skin);
+  if (o.vest) g += rect(-26, -96, 52, 54, o.vest, 'opacity=".9"') + rect(-26, -76, 52, 7, '#f2f3f7') + rect(-26, -62, 52, 7, '#f2f3f7');
+  if (o.badge) g += rect(8, -86, 10, 12, o.badge);
+  if (o.cross) g += rect(-4, -88, 8, 26, o.cross) + rect(-13, -79, 26, 8, o.cross);
+  g += `<rect x="-17" y="-132" width="34" height="34" rx="6" fill="${skin}"/>` + circle(-6, -118, 2.6, '#1a1d29') + circle(6, -118, 2.6, '#1a1d29') + path('M-7 -108q7 6 14 0', 'none', 'stroke="#1a1d29" stroke-width="2.4" stroke-linecap="round"');
+  if (o.hat === 'cap') g += rect(-19, -140, 38, 12, o.hatColor ?? '#1b2f66', 'rx="3"') + rect(-19, -131, 46, 5, o.hatColor ?? '#1b2f66');
+  if (o.hat === 'helmet') g += path('M-20 -128q0 -26 20 -26t20 26Z', o.hatColor ?? '#e1b422') + rect(-22, -131, 44, 5, o.hatColor ?? '#e1b422');
+  if (o.hat === 'hair') g += path('M-18 -126q0 -22 18 -22t18 22l-6 -8h-24Z', o.hatColor ?? '#3b2a20');
+  return `<g transform="translate(${x} ${base}) scale(${s})">${g}</g>`;
+};
+
 const scene = (name, title, draw) => {
   seed = name.length * 7919 + name.charCodeAt(0);
   svg(name, 1200, 800, draw(1200, 800), `Illustration : ${title}`);
@@ -173,17 +190,17 @@ scene('batiments', 'des immeubles haussmanniens', (w, h) => sky(w, h) + building
 
 const street = (w, h) => sky(w, h) + skyline(-10, w, 620, 180, 330, '#161c2d', '#0e1321', 0.35) + ground(620, w, h);
 
-scene('police', 'un véhicule de police en patrouille', (w, h) => street(w, h) + vehicle(230, 725, 2.4, { body: '#e9ebf2', stripe: '#1f4fb8', beacon: '#4f8cff', label: 'POLICE' }));
-scene('pompiers', 'un camion de pompiers en intervention', (w, h) => street(w, h) + vehicle(225, 730, 2.4, { body: '#c4161c', stripe: '#f2f3f7', type: 'truck', beacon: '#4f8cff', label: 'SECOURS' }));
-scene('samu', 'une ambulance en intervention', (w, h) => street(w, h) + vehicle(240, 730, 2.4, { body: '#eef0f5', stripe: '#e0a114', type: 'van', beacon: '#4f8cff', label: 'SAMU' }));
-scene('gendarmerie', 'un véhicule de gendarmerie', (w, h) => sky(w, h) + `<g opacity=".8">${skyline(0, w, 600, 60, 130, '#171d2f', '#0f1423', 0.2)}</g>` + [80, 220, 990, 1120].map((x) => tree(x, 630, 62)).join('') + ground(620, w, h) + vehicle(240, 730, 2.4, { body: '#1b2f66', stripe: '#e9ebf2', type: 'van', beacon: '#4f8cff', label: 'GENDARMERIE' }));
+scene('police', 'un véhicule de police en patrouille', (w, h) => street(w, h) + vehicle(230, 725, 2.4, { body: '#e9ebf2', stripe: '#1f4fb8', beacon: '#4f8cff', label: 'POLICE' }) + blocky(1075, 740, 1.7, { shirt: '#1b2f66', legs: '#141b33', hat: 'cap', badge: '#e0a114' }) + blocky(1185, 745, 1.55, { shirt: '#1b2f66', legs: '#141b33', hat: 'cap', hatColor: '#1b2f66', skin: '#9b6a49', badge: '#e0a114' }));
+scene('pompiers', 'un camion de pompiers en intervention', (w, h) => street(w, h) + vehicle(225, 730, 2.4, { body: '#c4161c', stripe: '#f2f3f7', type: 'truck', beacon: '#4f8cff', label: 'SECOURS' }) + blocky(1075, 745, 1.7, { shirt: '#2a2f3d', legs: '#2a2f3d', vest: '#d9631f', hat: 'helmet' }) + blocky(1185, 750, 1.55, { shirt: '#2a2f3d', legs: '#2a2f3d', vest: '#d9631f', hat: 'helmet', hatColor: '#c4161c', skin: '#9b6a49' }));
+scene('samu', 'une ambulance en intervention', (w, h) => street(w, h) + vehicle(240, 730, 2.4, { body: '#eef0f5', stripe: '#e0a114', type: 'van', beacon: '#4f8cff', label: 'SAMU' }) + blocky(1075, 745, 1.7, { shirt: '#f2f3f7', legs: '#2f7d55', cross: '#c4161c', hat: 'hair' }) + blocky(1185, 750, 1.55, { shirt: '#2f7d55', legs: '#2f7d55', hat: 'hair', hatColor: '#171717', skin: '#9b6a49' }));
+scene('gendarmerie', 'un véhicule de gendarmerie', (w, h) => sky(w, h) + `<g opacity=".8">${skyline(0, w, 600, 60, 130, '#171d2f', '#0f1423', 0.2)}</g>` + [80, 220, 990, 1120].map((x) => tree(x, 630, 62)).join('') + ground(620, w, h) + vehicle(240, 730, 2.4, { body: '#1b2f66', stripe: '#e9ebf2', type: 'van', beacon: '#4f8cff', label: 'GENDARMERIE' }) + blocky(1075, 745, 1.7, { shirt: '#1b2f66', legs: '#10172f', hat: 'cap', hatColor: '#10172f', badge: '#d8d8e0' }) + blocky(1185, 750, 1.55, { shirt: '#1b2f66', legs: '#10172f', hat: 'cap', hatColor: '#10172f', skin: '#c58f66', badge: '#d8d8e0' }));
 scene('municipal', 'un agent des services municipaux et son véhicule', (w, h) => street(w, h) + vehicle(120, 725, 2, { body: '#2f7d55', stripe: '#e9ebf2', type: 'van', beacon: '#f2a33c', label: 'VOIRIE' }) + person(890, 730, '#e1701f', 2.4) + path('M960 730l30 -90l30 90Z', '#e1701f') + rect(972, 690, 36, 12, '#fff') + lamp(1100, 702, 190));
 scene('citoyens', 'des Parisiens à la terrasse d’un café', (w, h) => {
   let b = sky(w, h) + building(0, 640, 260, 360) + building(940, 640, 260, 390) + building(270, 640, 660, 430, '#232b42', '#121829', 0.5);
   b += rect(300, 450, 600, 190, '#0a0d16') + [330, 470, 610, 750].map((x) => rect(x, 478, 120, 162, '#d9924f', 'opacity=".75"')).join('');
   b += path('M280 405H920L945 460H255Z', '#D71920') + Array.from({ length: 12 }, (_, i) => circle(283 + i * 57.5, 461, 28, '#D71920')).join('') + ground(640, w, h);
-  for (const [x, c] of [[340, '#3b5aa8'], [600, '#b9b4c8'], [850, '#7a3d63']]) b += person(x - 55, 735, c, 1.5) + rect(x - 22, 668, 64, 7, '#c9cbd4') + rect(x + 7, 675, 6, 60, '#7d8296');
-  return b + person(1030, 740, '#a8312f', 1.9) + lamp(140, 642, 170);
+  for (const [x, c] of [[340, '#3b5aa8'], [600, '#b9b4c8'], [850, '#7a3d63']]) b += blocky(x - 55, 735, 1.15, { shirt: c, legs: '#2b2f40', hat: 'hair', hatColor: '#2b1d16' }) + rect(x - 22, 668, 64, 7, '#c9cbd4') + rect(x + 7, 675, 6, 60, '#7d8296');
+  return b + blocky(1030, 745, 1.5, { shirt: '#a8312f', legs: '#2b2f40', hat: 'hair', hatColor: '#d6b25e', skin: '#c58f66' }) + lamp(140, 642, 170);
 });
 scene('commerces', 'des commerces de quartier', (w, h) => {
   let b = sky(w, h) + building(0, 520, 400, 300) + building(400, 520, 400, 340, '#222a41') + building(800, 520, 400, 290) + rect(0, 460, w, 200, '#111624');
