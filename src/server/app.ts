@@ -47,6 +47,8 @@ export function createApp() {
       const stats = await siteStats(await loadContent(ctx.store), ctx.env, ctx.store);
       return json(stats, 200, { 'cache-control': 'public, max-age=30' });
     }
+    // Vérification de propriété Google Search Console (servie par le code pour éviter toute redirection).
+    if (path === '/googlef36ddc6a0462b569.html') return new Response('google-site-verification: googlef36ddc6a0462b569.html', { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
     if (path === '/robots.txt') return new Response(`User-agent: *\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
     const content = await loadContent(ctx.store);
