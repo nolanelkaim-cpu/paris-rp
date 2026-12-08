@@ -396,6 +396,28 @@ const ROLE_BIOS: Record<string, string> = {
   'Responsable gestion': 'Il organise le fonctionnement interne et le suivi de la communauté.',
 };
 
+const MemberAvatar = ({ src, large = false }: { src: string; large?: boolean }) => {
+  const size = large ? 140 : 96;
+  return src ? (
+    <img src={src} alt="" width={size} height={size} loading="lazy" className="avatar" />
+  ) : (
+    <svg viewBox="0 0 96 96" className="avatar" width={size} height={size} aria-hidden="true"><circle cx="48" cy="37" r="17" fill="currentColor" /><path d="M16 96c0-22 14-34 32-34s32 12 32 34Z" fill="currentColor" /></svg>
+  );
+};
+
+const ROLE_MISSIONS: Record<string, string[]> = {
+  'Fondateur': ['Définit la vision et l’avenir de Paris RP', 'Valide les grandes décisions', 'Représente le serveur'],
+  'Co-fondateur': ['Seconde la direction au quotidien', 'Participe aux décisions stratégiques', 'Coordonne les responsables'],
+  'Développeur': ['Crée et corrige les scripts du jeu', 'Ajoute véhicules, lieux et fonctionnalités', 'Maintient le site et les outils'],
+  'Administrateur': ['Gère les sanctions importantes', 'Suit le bon fonctionnement du serveur', 'Épaule les modérateurs'],
+  'Modérateur': ['Fait respecter le règlement', 'Répond aux joueurs en jeu et sur Discord', 'Signale les cas graves aux administrateurs'],
+  'Responsable de service': ['Encadre les membres de son service', 'Organise formations et sessions', 'Fait le lien avec la direction'],
+  'Responsable illégal': ['Supervise les activités illégales fictives', 'Veille à l’équilibre et au fair-play', 'Valide les scénarios'],
+  'Responsable staff': ['Recrute et forme les nouveaux staffs', 'Suit l’activité de l’équipe', 'Organise les réunions'],
+  'Responsable sécurité': ['Lutte contre la triche et les abus', 'Surveille les signalements', 'Protège la communauté'],
+  'Responsable gestion': ['Organise le fonctionnement interne', 'Suit les candidatures et les dossiers', 'Améliore les process'],
+};
+
 export function Team({ content, page = false }: { content: Content; page?: boolean }) {
   const { team } = content;
   const groups = TEAM_GROUPS.map((g) => ({ title: g.title, members: team.members.filter((m) => g.roles.includes(m.role)) })).filter((g) => g.members.length);
@@ -409,14 +431,27 @@ export function Team({ content, page = false }: { content: Content; page?: boole
               <ul className="team-list">
                 {members.map((m) => (
                   <li key={m.id} className="member reveal">
-                    {m.avatar ? (
-                      <img src={m.avatar} alt="" width={96} height={96} loading="lazy" className="avatar" />
-                    ) : (
-                      <svg viewBox="0 0 96 96" className="avatar" aria-hidden="true"><circle cx="48" cy="37" r="17" fill="currentColor" /><path d="M16 96c0-22 14-34 32-34s32 12 32 34Z" fill="currentColor" /></svg>
-                    )}
-                    <h4 className={`member-name ${m.name ? '' : 'is-empty'}`}>{m.name || 'Pseudo à venir'}</h4>
-                    <p className="role">{m.role}</p>
-                    {(m.bio || ROLE_BIOS[m.role]) && <p className="mt-3 text-sm text-mist">{m.bio || ROLE_BIOS[m.role]}</p>}
+                    <button type="button" className="member-open" data-member={m.id} aria-haspopup="dialog" aria-label={`Voir le profil de ${m.name || 'ce membre'}, ${m.role}`}>
+                      <MemberAvatar src={m.avatar} />
+                      <span className={`member-name ${m.name ? '' : 'is-empty'}`}>{m.name || 'Pseudo à venir'}</span>
+                      <span className="role">{m.role}</span>
+                      {(m.bio || ROLE_BIOS[m.role]) && <span className="member-bio">{m.bio || ROLE_BIOS[m.role]}</span>}
+                      <span className="member-more" aria-hidden="true">Voir le profil</span>
+                    </button>
+                    <dialog id={`member-${m.id}`} className="member-dialog" aria-label={`Profil de ${m.name || m.role}`}>
+                      <form method="dialog"><button className="dialog-close" aria-label="Fermer">×</button></form>
+                      <MemberAvatar src={m.avatar} large />
+                      <h4 className="member-name">{m.name || 'Pseudo à venir'}</h4>
+                      <p className="role">{m.role}</p>
+                      <p className="dialog-bio">{m.bio || ROLE_BIOS[m.role]}</p>
+                      {ROLE_MISSIONS[m.role] && (
+                        <>
+                          <h5 className="dialog-sub">Son rôle au quotidien</h5>
+                          <ul className="dialog-list">{ROLE_MISSIONS[m.role].map((t) => <li key={t}>{t}</li>)}</ul>
+                        </>
+                      )}
+                      <a className="btn btn-primary dialog-cta" href={content.links.discord} target="_blank" rel="noopener noreferrer">Contacter l’équipe sur Discord</a>
+                    </dialog>
                   </li>
                 ))}
               </ul>

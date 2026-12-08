@@ -173,3 +173,14 @@ if (liveStats.length) {
   setInterval(refresh, 60_000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 }
+
+document.addEventListener('click', (event) => {
+  const target = event.target as HTMLElement;
+  const open = target.closest<HTMLElement>('[data-member]');
+  if (open) {
+    const dialog = document.getElementById(`member-${open.dataset.member}`) as HTMLDialogElement | null;
+    if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+    return;
+  }
+  if (target instanceof HTMLDialogElement && target.classList.contains('member-dialog')) target.close();
+});
