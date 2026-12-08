@@ -10,8 +10,8 @@ const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 
 export function renderPage(page: Page, content: Content, path: string, origin: string) {
   const url = origin + path;
-  // Les réseaux sociaux n'affichent pas les SVG : on utilise alors le visuel de partage PNG.
-  const image = absolute(origin, page.image && !page.image.endsWith('.svg') ? page.image : '/images/partage.png');
+  // Les réseaux sociaux n’affichent pas les SVG : on utilise alors le visuel de partage.
+  const image = absolute(origin, page.image && !page.image.endsWith('.svg') ? page.image : '/images/partage.jpg');
   const data: unknown[] = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'PARIS RP', url: `${origin}/`, inLanguage: 'fr-FR' }];
   if (path === '/faq') {
     data.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: content.faq.items.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })) });
