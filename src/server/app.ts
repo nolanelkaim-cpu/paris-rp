@@ -52,7 +52,7 @@ export function createApp() {
     const content = await loadContent(ctx.store);
     if (path === '/sitemap.xml') {
       const paths = [...new Set([...[...NAV, ...FOOTER_PAGES].map((n) => n.href).filter((h) => !h.includes('#')), ...content.jobs.items.filter((j) => j.visible).map((j) => `/metiers/${j.id}`), ...publishedNews(content).map((n) => `/actualites/${n.id}`)])];
-      return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${origin}${p}</loc></url>`).join('')}</urlset>`, { headers: { 'content-type': 'application/xml; charset=utf-8' } });
+      return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => { const news = publishedNews(content).find((n) => p === `/actualites/${n.id}`); return `<url><loc>${origin}${p}</loc>${news ? `<lastmod>${news.date}</lastmod>` : ''}</url>`; }).join('')}</urlset>`, { headers: { 'content-type': 'application/xml; charset=utf-8' } });
     }
 
     const stats = path === '/' || path === '/statistiques' ? await siteStats(content, ctx.env, ctx.store) : {};
