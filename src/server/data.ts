@@ -1,3 +1,4 @@
+import { JOB_TEXTS } from '../shared/job-texts';
 import { contentSchema, type Application, type Content } from '../shared/schema';
 import defaults from '../../content/default.json';
 import type { Store } from './storage';
@@ -18,6 +19,25 @@ const METIER_IMAGES: [RegExp, string][] = [
 ];
 const METIERS_FLAG = 'migration:metiers-affiches-v1';
 
+/** Complète les fiches métiers vides (missions, conditions) avec les textes de départ. */
+function fillJobTexts(content: Content) {
+  for (const job of content.jobs.items) {
+    const hit = JOB_TEXTS.find((t) => t.match.test(job.title) || t.match.test(job.id));
+    if (!hit) continue;
+    if (job.missions.length === 0) job.missions = hit.missions;
+    if (!job.requirements) job.requirements = hit.requirements;
+  }
+}
+
+const TEXTES_FLAG = 'migration:metiers-textes-v1';
+
+async function migrateMetierTexts(store: Store, content: Content) {
+  if (await store.getText(TEXTES_FLAG)) return;
+  fillJobTexts(content);
+  await saveContent(store, content);
+  await store.put(TEXTES_FLAG, '1');
+}
+
 async function migrateMetierImages(store: Store, content: Content) {
   if (await store.getText(METIERS_FLAG)) return;
   for (const job of content.jobs.items) {
@@ -30,12 +50,13 @@ async function migrateMetierImages(store: Store, content: Content) {
 
 export async function loadContent(store: Store): Promise<Content> {
   const raw = await store.getText('content');
-  if (!raw) return defaultContent;
+  if (!raw) { const fresh = structuredClone(defaultContent); fillJobTexts(fresh); return fresh; }
   try {
     const content = contentSchema.parse({ ...defaultContent, ...JSON.parse(raw) });
     if (OLD_DISCORD.test(content.links.discord)) content.links.discord = defaultContent.links.discord;
     try {
       await migrateMetierImages(store, content);
+      await migrateMetierTexts(store, content);
     } catch (error) {
       console.error('Migration des images de métiers ignorée :', error);
     }
