@@ -60,5 +60,9 @@ export function formatDate(iso: string) {
 
 /** Image de contenu avec chargement différé et visuel de secours. */
 export function Picture({ src, alt, className, eager = false }: { src: string; alt: string; className?: string; eager?: boolean }) {
-  return <img src={src || '/images/batiments.svg'} alt={alt} className={className} width={1200} height={800} loading={eager ? 'eager' : 'lazy'} decoding="async" />;
+  const url = src || '/images/batiments.svg';
+  // Affiches des métiers : versions WebP de 480, 800 et 1200 px (voir scripts/images.mjs).
+  const poster = url.match(/^\/images\/metiers\/([a-z]+)\.jpg$/);
+  const srcSet = poster ? [480, 800, 1200].map((w) => `/images/metiers/${poster[1]}-${w}.webp ${w}w`).join(', ') : undefined;
+  return <img src={url} srcSet={srcSet} sizes={srcSet ? '(min-width: 64rem) 40vw, 100vw' : undefined} alt={alt} className={className} width={poster ? 1600 : 1200} height={poster ? 900 : 800} loading={eager ? 'eager' : 'lazy'} decoding="async" />;
 }
