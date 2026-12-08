@@ -74,7 +74,7 @@ export async function notifyApplication(url: string, application: Application, s
         { name: 'Disponibilités', value: cut(application.availability, 300) },
         { name: 'Motivation', value: cut(application.motivation, 1000) },
       ],
-      footer: { text: 'À traiter dans l’administration du site' },
+      footer: { text: `Réf. ${application.id.replace(/-/g, '').slice(0, 8).toUpperCase()} · à traiter dans l’administration du site` },
       timestamp: application.createdAt,
     }],
   };

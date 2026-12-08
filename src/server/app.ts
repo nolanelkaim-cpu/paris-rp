@@ -56,7 +56,7 @@ export function createApp() {
     }
 
     const stats = path === '/' || path === '/statistiques' ? await siteStats(content, ctx.env, ctx.store) : {};
-    const page = resolvePage(path, content, { sent: url.searchParams.get('envoyee') === '1' }, stats);
+    const page = resolvePage(path, content, { sent: url.searchParams.get('envoyee') === '1', ref: (url.searchParams.get('ref') ?? '').replace(/[^A-Z0-9]/gi, '').slice(0, 8).toUpperCase(), values: url.searchParams.get('poste') ? { position: url.searchParams.get('poste')!.slice(0, 60) } : undefined }, stats);
     return html(renderPage(page, content, path, origin), page.status ?? 200);
   }
 

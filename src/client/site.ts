@@ -184,3 +184,21 @@ document.addEventListener('click', (event) => {
   }
   if (target instanceof HTMLDialogElement && target.classList.contains('member-dialog')) target.close();
 });
+
+// Formulaire de candidature : compteur de caractères et protection contre le double envoi.
+document.querySelectorAll<HTMLElement>('[data-count-for]').forEach((counter) => {
+  const area = document.getElementById(counter.dataset.countFor ?? '') as HTMLTextAreaElement | null;
+  const min = Number(counter.dataset.min ?? 0);
+  if (!area) return;
+  const update = () => {
+    const n = area.value.trim().length;
+    counter.textContent = n >= min ? `${n} caractères — c’est bon` : `${n} / ${min} caractères minimum`;
+    counter.dataset.ok = String(n >= min);
+  };
+  area.addEventListener('input', update);
+  update();
+});
+document.querySelector<HTMLFormElement>('.form-apply')?.addEventListener('submit', (event) => {
+  const button = (event.currentTarget as HTMLFormElement).querySelector<HTMLButtonElement>('[data-submit]');
+  if (button && event.currentTarget instanceof HTMLFormElement && event.currentTarget.checkValidity()) { button.disabled = true; button.textContent = 'Envoi en cours…'; }
+});

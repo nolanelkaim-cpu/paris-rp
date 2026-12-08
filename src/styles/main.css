@@ -497,3 +497,8 @@
   .dialog-list { margin-top: .6rem; display: grid; gap: .4rem; font-size: .9rem; color: var(--color-ivoire); }
   .dialog-cta { margin-top: 1.6rem; }
 }
+
+@layer components {
+  .char-count { margin-top: -.5rem; font-size: .8rem; color: var(--color-mist); }
+  .char-count[data-ok="true"] { color: #7fcf9b; }
+}

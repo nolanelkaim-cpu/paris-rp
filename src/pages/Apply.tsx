@@ -2,7 +2,7 @@ import type { Content } from '../shared/schema';
 import { PlatformButton } from '../components/ui';
 import { PageHero, recruitingLabel } from '../components/sections';
 
-export type ApplyState = { sent?: boolean; error?: string; fields?: Record<string, string>; values?: Record<string, string> };
+export type ApplyState = { sent?: boolean; ref?: string; error?: string; fields?: Record<string, string>; values?: Record<string, string> };
 
 export function Apply({ content, state }: { content: Content; state: ApplyState }) {
   const { recruitment, links } = content;
@@ -61,7 +61,13 @@ export function Apply({ content, state }: { content: Content; state: ApplyState 
         {state.sent ? (
           <div className="notice notice-ok mt-8" role="status">
             <p className="text-lg font-semibold">Candidature envoyée.</p>
+            {state.ref && <p className="mt-2">Votre référence : <strong className="tracking-widest">{state.ref}</strong> — notez-la, elle permet à l’équipe de retrouver votre dossier.</p>}
             <p className="mt-1">L’équipe la consultera et vous recontactera sur Discord. Pensez à rejoindre le serveur.</p>
+            <ol className="steps mt-5">
+              <li><span aria-hidden="true">1</span>Rejoignez le serveur Discord pour être joignable.</li>
+              <li><span aria-hidden="true">2</span>Surveillez vos messages privés : l’équipe vous contactera là-bas.</li>
+              <li><span aria-hidden="true">3</span>Ne renvoyez pas le formulaire : cela ne ferait qu’encombrer le dossier.</li>
+            </ol>
             <PlatformButton platform="discord" links={links} variant="primary" className="mt-5" />
           </div>
         ) : !recruitment.open ? (
@@ -74,7 +80,7 @@ export function Apply({ content, state }: { content: Content; state: ApplyState 
           </div>
         ) : (
           <>
-            <h2 className="title mt-16">Postuler</h2>
+            <h2 id="postuler" className="title mt-16">Postuler</h2>
             <p className="mt-4 text-lg text-mist">{recruitment.intro}</p>
             {state.error && <p className="notice notice-error mt-6" role="alert">{state.error}</p>}
             <form method="post" action="/candidature" className="form form-apply mt-8">
@@ -95,6 +101,7 @@ export function Apply({ content, state }: { content: Content; state: ApplyState 
               {error('availability')}
               <label htmlFor="motivation">Motivation (50 caractères minimum)</label>
               <textarea {...field('motivation')} rows={7} minLength={50} maxLength={2000} />
+              <p className="char-count" data-count-for="motivation" data-min="50" aria-live="polite">50 caractères minimum</p>
               {error('motivation')}
               <p className="text-sm text-mist">N’indiquez ni nom réel, ni adresse, ni numéro de téléphone, ni mot de passe.</p>
               <div className="hidden" aria-hidden="true">
@@ -106,7 +113,7 @@ export function Apply({ content, state }: { content: Content; state: ApplyState 
                 <span>J’ai au moins 13 ans et j’accepte que ces informations soient utilisées pour traiter ma candidature (<a className="link" href="/confidentialite">confidentialité</a>).</span>
               </label>
               {error('consent')}
-              <button type="submit" className="btn btn-primary justify-self-start">Envoyer ma candidature</button>
+              <button type="submit" className="btn btn-primary justify-self-start" data-submit>Envoyer ma candidature</button>
             </form>
           </>
         )}

@@ -19,7 +19,7 @@ export async function submitApplication(request: Request, ctx: Context, origin: 
   if (!content.recruitment.open) return reply({}, 403);
 
   const values = Object.fromEntries(new URLSearchParams(new TextDecoder().decode(await readBody(request, 16 * 1024))));
-  const done = () => new Response(null, { status: 303, headers: { location: '/candidature?envoyee=1' } });
+  const done = (ref = '') => new Response(null, { status: 303, headers: { location: `/candidature?envoyee=1${ref ? `&ref=${ref}` : ''}` } });
   if (values.website) return done(); // piège à robots
 
   const parsed = applicationSchema.safeParse(values);
@@ -42,5 +42,5 @@ export async function submitApplication(request: Request, ctx: Context, origin: 
   const hook = webhookUrl(ctx.env as Record<string, unknown>);
   if (hook) ctx.waitUntil(notifyApplication(hook, application, origin).catch((error) => console.error('Webhook candidature :', (error as Error).message)));
   else console.error('Webhook candidature : aucune adresse configurée (DISCORD_WEBHOOK_URL).');
-  return done();
+  return done(application.id.replace(/-/g, '').slice(0, 8).toUpperCase());
 }

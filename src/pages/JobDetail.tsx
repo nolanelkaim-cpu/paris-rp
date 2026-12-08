@@ -42,7 +42,7 @@ export function JobDetail({ content, job }: { content: Content; job: Job }) {
             <p className="mt-1 text-mist">{open ? 'Remplissez le formulaire de recrutement.' : 'Les annonces de recrutement sont publiées sur le Discord.'}</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            {open && <a href="/candidature" className="btn btn-primary">Postuler</a>}
+            {open && <a href={`/candidature#postuler`} className="btn btn-primary">Postuler</a>}
             <PlatformButton platform="discord" links={content.links} variant={open ? 'ghost' : 'primary'} />
             <PlatformButton platform="game" links={content.links} />
           </div>

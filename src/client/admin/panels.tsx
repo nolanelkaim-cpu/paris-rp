@@ -13,7 +13,7 @@ function ApplicationCard({ item, onChange, onDelete }: { item: Application; onCh
   };
   return (
     <details className="box">
-      <summary>{item.roblox}, {item.position} ({STATUS_LABELS[item.status]}, {new Date(item.createdAt).toLocaleDateString('fr-FR')})</summary>
+      <summary>{item.roblox}, {item.position} ({STATUS_LABELS[item.status]}, {new Date(item.createdAt).toLocaleDateString('fr-FR')}) · réf. {item.id.replace(/-/g, '').slice(0, 8).toUpperCase()}</summary>
       <dl className="mt-4 grid gap-3 [overflow-wrap:anywhere]">
         {([['Discord', item.discord], ['Disponibilités', item.availability], ['Motivation', item.motivation]] as const).map(([k, v]) => (
           <div key={k}><dt className="font-semibold">{k}</dt><dd className="whitespace-pre-line text-mist">{v}</dd></div>
