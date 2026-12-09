@@ -39,13 +39,18 @@ function ApplicationCard({ item, onChange, onDelete }: { item: Application; onCh
 export function Applications() {
   const [items, setItems] = useState<Application[] | null>(null);
   const [error, setError] = useState('');
+  const [test, setTest] = useState<{ ok: boolean; message: string } | null>(null);
   const load = () => api<Application[]>('applications').then((v) => { setItems(v); setError(''); }, (e: Error) => setError(e.message));
   useEffect(() => { void load(); }, []);
   if (error) return <p className="notice notice-error">{error}</p>;
   if (!items) return <p>Chargement des candidatures…</p>;
   return (
     <div className="grid gap-3">
-      <button type="button" className="btn btn-ghost btn-sm justify-self-start" onClick={load}>Actualiser</button>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" className="btn btn-ghost btn-sm" onClick={load}>Actualiser</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => api<{ ok: boolean; message: string }>('webhook-test', 'POST', {}).then((r) => setTest(r), (e: Error) => setTest({ ok: false, message: e.message }))}>Tester le webhook Discord</button>
+      </div>
+      {test && <p className={`notice ${test.ok ? 'notice-ok' : 'notice-error'}`}>{test.message}</p>}
       {items.map((item) => (
         <ApplicationCard key={item.id} item={item} onChange={(a) => setItems(items.map((x) => (x.id === a.id ? a : x)))} onDelete={() => setItems((list) => list!.filter((x) => x.id !== item.id))} />
       ))}

@@ -48,13 +48,42 @@ export async function discordStats(link: string, store: Store, doFetch: Fetcher 
   }
 }
 
-export const webhookUrl = (env: Record<string, unknown>) => {
-  for (const name of WEBHOOK_NAMES) {
+const WEBHOOK_RE = /^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api(?:\/v\d+)?\/webhooks\/\d+\/[\w-]+/;
+
+/** Adresse du webhook : nom de variable tolérant (tout nom contenant « webhook »), espaces, guillemets et paramètres acceptés. */
+export function findWebhook(env: Record<string, unknown>): { name: string; url: string } | { name: string; problem: string } | null {
+  const names = [...WEBHOOK_NAMES, ...Object.keys(env).filter((k) => /webhook/i.test(k) && !(WEBHOOK_NAMES as readonly string[]).includes(k))];
+  let bad: { name: string; problem: string } | null = null;
+  for (const name of names) {
     const value = env[name];
-    if (typeof value === 'string' && /^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(value.trim())) return value.trim();
+    if (typeof value !== 'string' || !value.trim()) continue;
+    const clean = value.trim().replace(/^["'“”]+|["'“”]+$/g, '').trim();
+    const match = clean.match(WEBHOOK_RE);
+    if (match) return { name, url: clean.split(/\s/)[0]! };
+    bad ??= { name, problem: 'La valeur n’a pas la forme d’une adresse de webhook Discord (https://discord.com/api/webhooks/…).' };
   }
-  return null;
+  return bad;
+}
+
+export const webhookUrl = (env: Record<string, unknown>) => {
+  const found = findWebhook(env);
+  return found && 'url' in found ? found.url : null;
 };
+
+/** Test d'envoi pour l'administration : explique précisément ce qui ne va pas. */
+export async function testWebhook(env: Record<string, unknown>, doFetch: Fetcher = fetch): Promise<{ ok: boolean; message: string }> {
+  const found = findWebhook(env);
+  if (!found) return { ok: false, message: 'Aucune variable de webhook n’est reçue par ce site. Ajoutez le secret DISCORD_WEBHOOK_URL dans Cloudflare → Workers → paris-rp → Settings → Variables and Secrets, puis enregistrez et déployez.' };
+  if ('problem' in found) return { ok: false, message: `La variable ${found.name} existe mais ${found.problem}` };
+  try {
+    const response = await doFetch(found.url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'Paris RP · Recrutement', allowed_mentions: { parse: [] }, content: '✅ Test du webhook : les candidatures arriveront dans ce salon.' }), signal: AbortSignal.timeout(5000) });
+    if (response.ok) return { ok: true, message: `Message de test envoyé via ${found.name}. Vérifiez le salon Discord du webhook.` };
+    if (response.status === 404 || response.status === 401) return { ok: false, message: `Discord répond ${response.status} : ce webhook a été supprimé ou son adresse est incorrecte. Recréez-le dans Discord (Paramètres du salon → Intégrations → Webhooks) et collez la nouvelle adresse.` };
+    return { ok: false, message: `Discord répond ${response.status}.` };
+  } catch (error) {
+    return { ok: false, message: `Envoi impossible : ${(error as Error).message}` };
+  }
+}
 
 const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 

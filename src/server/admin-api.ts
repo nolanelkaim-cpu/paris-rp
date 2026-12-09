@@ -6,6 +6,7 @@ import { HttpError, html, json, readBody, readJson } from './http';
 import { resolvePage } from '../pages';
 import { renderPage } from './render';
 import type { Context } from './app';
+import { testWebhook } from './discord';
 
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_CONTENT_BYTES = 800 * 1024;
@@ -94,6 +95,7 @@ export async function adminApi(request: Request, route: string, ctx: Context, se
     return json({ url: `/media/${name}` }, 201);
   }
 
+  if (route === 'webhook-test' && method === 'POST') return json(await testWebhook(ctx.env as Record<string, unknown>));
   if (route === 'applications' && method === 'GET') return json(await listApplications(store));
 
   const [resource, id = ''] = route.split('/');
