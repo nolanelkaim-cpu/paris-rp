@@ -62,6 +62,7 @@ export function Apply({ content, state }: { content: Content; state: ApplyState 
           <div className="notice notice-ok mt-8" role="status">
             <p className="text-lg font-semibold">Candidature envoyée.</p>
             {state.ref && <p className="mt-2">Votre référence : <strong className="tracking-widest">{state.ref}</strong> — notez-la, elle permet à l’équipe de retrouver votre dossier.</p>}
+            <p className="mt-2"><a href="/suivi" className="underline">Suivre ma candidature</a> avec cette référence et votre pseudo Roblox.</p>
             <p className="mt-1">L’équipe la consultera et vous recontactera sur Discord. Pensez à rejoindre le serveur.</p>
             <ol className="steps mt-5">
               <li><span aria-hidden="true">1</span>Rejoignez le serveur Discord pour être joignable.</li>

@@ -42,7 +42,7 @@ export function renderPage(page: Page, content: Content, path: string, origin: s
         <title>{page.title}</title>
         <meta name="description" content={description} />
         <meta name="theme-color" content="#08090d" />
-        {page.status === 404 ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+        {page.status === 404 || path === '/suivi' ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="fr_FR" />
         <meta property="og:site_name" content="PARIS RP" />

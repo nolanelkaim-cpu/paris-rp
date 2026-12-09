@@ -9,7 +9,8 @@ import { FOOTER_PAGES, NAV } from '../components/Layout';
 import { adminApi } from './admin-api';
 import { submitApplication } from './applications';
 import { hmac, type AuthEnv } from './auth';
-import { loadContent } from './data';
+import { listApplications, loadContent } from './data';
+import type { TrackState } from '../pages/Track';
 import { siteStats } from './social';
 import { HttpError, html, json, withSecurityHeaders } from './http';
 import { createLimiter } from './limit';
@@ -49,7 +50,7 @@ export function createApp() {
     }
     // Vérification de propriété Google Search Console (servie par le code pour éviter toute redirection).
     if (path === '/googlef36ddc6a0462b569.html') return new Response('google-site-verification: googlef36ddc6a0462b569.html', { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
-    if (path === '/robots.txt') return new Response(`User-agent: *\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    if (path === '/robots.txt') return new Response(`User-agent: *\nDisallow: /admin\nDisallow: /suivi\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
     const content = await loadContent(ctx.store);
     if (path === '/sitemap.xml') {
@@ -57,9 +58,23 @@ export function createApp() {
       return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => { const news = publishedNews(content).find((n) => p === `/actualites/${n.id}`); return `<url><loc>${origin}${p}</loc>${news ? `<lastmod>${news.date}</lastmod>` : ''}</url>`; }).join('')}</urlset>`, { headers: { 'content-type': 'application/xml; charset=utf-8' } });
     }
 
+    let track: TrackState = {};
+    if (path === '/suivi') {
+      const ref = (url.searchParams.get('ref') ?? '').replace(/[^A-Z0-9]/gi, '').slice(0, 8).toUpperCase();
+      const roblox = (url.searchParams.get('roblox') ?? '').trim().slice(0, 40);
+      track = { ref, roblox };
+      if (ref && roblox) {
+        track.searched = true;
+        if (!(await ctx.limiter.take(ctx.store, `track:${ctx.visitor}`, 20, 60 * 60))) track.limited = true;
+        else {
+          const hit = (await listApplications(ctx.store)).find((a) => a.id.replace(/-/g, '').slice(0, 8).toUpperCase() === ref && a.roblox.trim().toLowerCase() === roblox.toLowerCase());
+          if (hit) track.found = { status: hit.status, position: hit.position, date: new Date(hit.createdAt).toLocaleDateString('fr-FR') };
+        }
+      }
+    }
     const stats = path === '/' || path === '/statistiques' ? await siteStats(content, ctx.env, ctx.store) : {};
-    const page = resolvePage(path, content, { sent: url.searchParams.get('envoyee') === '1', ref: (url.searchParams.get('ref') ?? '').replace(/[^A-Z0-9]/gi, '').slice(0, 8).toUpperCase(), values: url.searchParams.get('poste') ? { position: url.searchParams.get('poste')!.slice(0, 60) } : undefined }, stats);
-    return html(renderPage(page, content, path, origin), page.status ?? 200);
+    const page = resolvePage(path, content, { sent: url.searchParams.get('envoyee') === '1', ref: (url.searchParams.get('ref') ?? '').replace(/[^A-Z0-9]/gi, '').slice(0, 8).toUpperCase(), values: url.searchParams.get('poste') ? { position: url.searchParams.get('poste')!.slice(0, 60) } : undefined }, stats, track);
+    return html(renderPage(page, content, path, origin), page.status ?? 200, path === '/suivi' ? { 'cache-control': 'no-store' } : undefined);
   }
 
   return async function handle(request: Request, host: { store: Store; env: Env; ip: string; waitUntil?: (promise: Promise<unknown>) => void }): Promise<Response> {

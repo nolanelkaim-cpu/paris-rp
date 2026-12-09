@@ -8,11 +8,12 @@ import { JobDetail } from './JobDetail';
 import { Rules } from './Rules';
 import { Article } from './Article';
 import { Apply, type ApplyState } from './Apply';
+import { Track, type TrackState } from './Track';
 import { Privacy } from './Privacy';
 
 export type Page = { title: string; description: string; image?: string; status?: number; body: ReactNode };
 
-export function resolvePage(path: string, content: Content, applyState: ApplyState = {}, stats: SiteStats = {}): Page {
+export function resolvePage(path: string, content: Content, applyState: ApplyState = {}, stats: SiteStats = {}, track: TrackState = {}): Page {
   const { home } = content;
   switch (path) {
     case '/':
@@ -47,6 +48,8 @@ export function resolvePage(path: string, content: Content, applyState: ApplySta
       return { title: 'Contact | PARIS RP', description: content.contact.intro || 'Contacter l’équipe de Paris RP.', body: <><Contact content={content} /><FinalCta content={content} /></> };
     case '/faq':
       return { title: 'FAQ | PARIS RP', description: 'Les réponses aux questions fréquentes sur Paris RP.', body: <><Faq content={content} page /><FinalCta content={content} /></> };
+    case '/suivi':
+      return { title: 'Suivre ma candidature | PARIS RP', description: 'Consultez l’avancement de votre candidature pour rejoindre Paris RP.', body: <Track state={track} /> };
     case '/candidature':
       return { title: 'Candidatures | PARIS RP', description: 'Postes ouverts, conditions et formulaire pour rejoindre l’équipe de Paris RP.', body: <Apply content={content} state={applyState} /> };
     case '/confidentialite':
