@@ -147,14 +147,14 @@ test('candidatures : fermées, envoyées, validées, limitées et gérées', asy
   assert.equal((await apply({ ...form, position: 'Fondateur' })).status, 422);
   assert.equal((await apply({ ...form, website: 'spam' })).status, 303);
   for (let i = 0; i < 3; i++) assert.equal((await apply(form)).status, 303);
-  assert.equal((await apply(form)).status, 429);
+  assert.equal((await apply(form)).status, 303); // plus de limite d'envois
 
   const list = await (await call('/api/admin/applications')).json();
-  assert.equal(list.length, 3);
+  assert.equal(list.length, 4);
   const path = `/api/admin/applications/${list[0].id}`;
   assert.equal((await (await call(path, { method: 'PATCH', body: { status: 'acceptee', note: 'ok' } })).json()).status, 'acceptee');
   assert.equal((await call(path, { method: 'DELETE' })).status, 200);
-  assert.equal((await (await call('/api/admin/applications')).json()).length, 2);
+  assert.equal((await (await call('/api/admin/applications')).json()).length, 3);
 });
 
 test('Worker Cloudflare : pages, connexion et stockage KV', async () => {

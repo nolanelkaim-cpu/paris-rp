@@ -28,10 +28,6 @@ export async function submitApplication(request: Request, ctx: Context, origin: 
   else if (!content.recruitment.positions.includes(parsed.data.position)) fields.position = 'Choisissez un poste proposé.';
   if (!parsed.success || fields.position) return reply({ error: 'Corrigez les champs signalés ci-dessous.', fields, values }, 422);
 
-  // Les erreurs de saisie ne consomment pas le quota, seuls les envois valides comptent.
-  if (!(await ctx.limiter.take(ctx.store, `apply:${ctx.visitor}`, 3, 24 * 60 * 60))) {
-    return reply({ error: 'Limite d’envois atteinte. Réessayez demain.', values }, 429);
-  }
   if ((await ctx.store.list('application:')).length >= MAX_STORED) {
     return reply({ error: 'Les candidatures sont momentanément complètes. Contactez l’équipe sur Discord.', values }, 503);
   }
