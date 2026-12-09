@@ -95,6 +95,7 @@ export async function adminApi(request: Request, route: string, ctx: Context, se
     return json({ url: `/media/${name}` }, 201);
   }
 
+  if (route === 'webhook-status' && method === 'GET') return json(JSON.parse((await store.getText('webhook:last')) ?? 'null'));
   if (route === 'webhook-test' && method === 'POST') return json(await testWebhook(ctx.env as Record<string, unknown>));
   if (route === 'applications' && method === 'GET') return json(await listApplications(store));
 

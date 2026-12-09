@@ -41,7 +41,8 @@ export function Applications() {
   const [error, setError] = useState('');
   const [test, setTest] = useState<{ ok: boolean; message: string } | null>(null);
   const load = () => api<Application[]>('applications').then((v) => { setItems(v); setError(''); }, (e: Error) => setError(e.message));
-  useEffect(() => { void load(); }, []);
+  const [last, setLast] = useState<{ ok: boolean; message: string; at: string } | null>(null);
+  useEffect(() => { void load(); api<{ ok: boolean; message: string; at: string } | null>('webhook-status').then(setLast, () => undefined); }, []);
   if (error) return <p className="notice notice-error">{error}</p>;
   if (!items) return <p>Chargement des candidatures…</p>;
   return (
@@ -50,6 +51,7 @@ export function Applications() {
         <button type="button" className="btn btn-ghost btn-sm" onClick={load}>Actualiser</button>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => api<{ ok: boolean; message: string }>('webhook-test', 'POST', {}).then((r) => setTest(r), (e: Error) => setTest({ ok: false, message: e.message }))}>Tester le webhook Discord</button>
       </div>
+      {last && <p className={`notice ${last.ok ? 'notice-ok' : 'notice-error'}`}>Dernier envoi Discord ({new Date(last.at).toLocaleString('fr-FR')}) : {last.message}</p>}
       {test && <p className={`notice ${test.ok ? 'notice-ok' : 'notice-error'}`}>{test.message}</p>}
       {items.map((item) => (
         <ApplicationCard key={item.id} item={item} onChange={(a) => setItems(items.map((x) => (x.id === a.id ? a : x)))} onDelete={() => setItems((list) => list!.filter((x) => x.id !== item.id))} />

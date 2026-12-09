@@ -40,7 +40,17 @@ export async function submitApplication(request: Request, ctx: Context, origin: 
   await saveApplication(ctx.store, application);
   // Notification Discord : en arrière-plan, un échec n'empêche jamais l'enregistrement de la candidature.
   const hook = webhookUrl(ctx.env as Record<string, unknown>);
-  if (hook) ctx.waitUntil(notifyApplication(hook, application, origin).catch((error) => console.error('Webhook candidature :', (error as Error).message)));
-  else console.error('Webhook candidature : aucune adresse configurée (DISCORD_WEBHOOK_URL).');
+  const remember = (ok: boolean, message: string) => ctx.store.put('webhook:last', JSON.stringify({ ok, message, at: new Date().toISOString() })).catch(() => undefined);
+  if (hook) {
+    ctx.waitUntil(
+      notifyApplication(hook, application, origin).then(
+        () => remember(true, 'Dernière candidature envoyée sur Discord.'),
+        (error) => { console.error('Webhook candidature :', (error as Error).message); return remember(false, (error as Error).message); },
+      ),
+    );
+  } else {
+    console.error('Webhook candidature : aucune adresse configurée (DISCORD_WEBHOOK_URL).');
+    ctx.waitUntil(remember(false, 'Aucune adresse de webhook reçue par le site (variable DISCORD_WEBHOOK_URL absente ou invalide).'));
+  }
   return done(application.id.replace(/-/g, '').slice(0, 8).toUpperCase());
 }

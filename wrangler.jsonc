@@ -4,6 +4,8 @@
   "main": "dist/worker.js",
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "dist/public" },
+  // Conserve les variables ajoutées dans le tableau de bord Cloudflare lors des déploiements automatiques.
+  "keep_vars": true,
   // Stockage des contenus, images et candidatures (créé au premier déploiement).
   "kv_namespaces": [{ "binding": "DATA", "id": "6848271a1ffb41e19f5bf55111608699" }]
 }
