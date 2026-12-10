@@ -373,6 +373,8 @@ export function NewsList({ content, page = false }: { content: Content; page?: b
 }
 
 /** Regroupement par échelon : la direction réunit co-fondateurs et responsables de service. */
+const slug = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
 const TEAM_GROUPS: { title: string; roles: string[] }[] = [
   { title: 'Fondateurs', roles: ['Fondateur'] },
   { title: 'Direction', roles: ['Co-fondateur', 'Responsable de service'] },
@@ -423,11 +425,21 @@ export function Team({ content, page = false }: { content: Content; page?: boole
   const groups = TEAM_GROUPS.map((g) => ({ title: g.title, members: team.members.filter((m) => g.roles.includes(m.role)) })).filter((g) => g.members.length);
   return (
     <Section id="equipe" eyebrow="Les visages de la ville" title={team.title} intro={team.intro} level={page ? 1 : 2}>
+      {groups.length > 0 && page && (
+        <div className="team-tools">
+          <p className="team-count"><strong>{groups.reduce((n, g) => n + g.members.length, 0)}</strong> membres</p>
+          <nav className="team-jump" aria-label="Aller à un groupe">
+            {groups.map(({ title, members }) => <a key={title} href={`#groupe-${slug(title)}`}>{title} <span>{members.length}</span></a>)}
+          </nav>
+          <label htmlFor="team-search" className="sr-only">Rechercher un membre</label>
+          <input id="team-search" type="search" placeholder="Rechercher un pseudo ou un rôle" autoComplete="off" data-team-search />
+        </div>
+      )}
       {groups.length ? (
         <div className="team-groups">
           {groups.map(({ title, members }) => (
-            <div key={title} className="team-group">
-              <h3 className="role-heading">{title}</h3>
+            <div key={title} className="team-group" id={`groupe-${slug(title)}`} data-group={slug(title)}>
+              <h3 className="role-heading">{title} <span className="role-count">{members.length}</span></h3>
               <ul className="team-list">
                 {members.map((m) => (
                   <li key={m.id} className="member reveal">
@@ -460,6 +472,14 @@ export function Team({ content, page = false }: { content: Content; page?: boole
         </div>
       ) : (
         <p className="empty">La présentation de l’équipe arrive bientôt.</p>
+      )}
+      {groups.length > 0 && page && <p className="empty" data-team-empty hidden>Aucun membre ne correspond à cette recherche.</p>}
+      {page && content.recruitment.open && (
+        <div className="team-join">
+          <h3>Envie de rejoindre l’équipe ?</h3>
+          <p>Le recrutement est ouvert. Déposez votre candidature, l’équipe vous répondra sur Discord.</p>
+          <a className="btn btn-primary" href="/candidature#postuler">Postuler maintenant</a>
+        </div>
       )}
     </Section>
   );

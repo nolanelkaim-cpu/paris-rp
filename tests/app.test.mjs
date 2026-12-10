@@ -340,6 +340,6 @@ test('Équipe : nouvelles fonctions de responsables, affichées dans leur groupe
   const saved = await call('/api/admin/content', { method: 'PUT', body: draft });
   assert.equal(saved.status, 200);
   const page = await (await call('/equipe')).text();
-  assert.match(page, />Responsables</);
+  assert.match(page, />Responsables </);
   for (const role of roles) assert.ok(page.includes(role), role);
 });

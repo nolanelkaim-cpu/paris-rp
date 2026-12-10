@@ -502,3 +502,24 @@
   .char-count { margin-top: -.5rem; font-size: .8rem; color: var(--color-mist); }
   .char-count[data-ok="true"] { color: #7fcf9b; }
 }
+
+@layer components {
+  .team-tools { display: grid; gap: 1rem; margin-bottom: 2.5rem; }
+  .team-count { color: var(--color-mist); font-size: .9rem; }
+  .team-count strong { color: var(--color-or-clair); font-size: 1.4rem; margin-right: .25rem; }
+  .team-jump { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .team-jump a { display: inline-flex; gap: .5rem; align-items: center; padding: .45rem .9rem; border: 1px solid var(--color-line); border-radius: 999px; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--color-ivoire); background: var(--color-panel); }
+  .team-jump a:hover, .team-jump a:focus-visible { border-color: var(--color-or); color: var(--color-or-clair); }
+  .team-jump a span, .role-count { color: var(--color-or); font-size: .75em; }
+  .role-count { margin-left: .4rem; opacity: .85; }
+  [data-team-search] { width: 100%; max-width: 26rem; padding: .8rem 1rem; color: var(--color-ivoire); background: var(--color-panel); border: 1px solid var(--color-line); border-radius: .5rem; font: inherit; }
+  [data-team-search]:focus { outline: 2px solid var(--color-or); outline-offset: 2px; }
+  .team-group { scroll-margin-top: 6rem; }
+  .team-group[data-group="fondateurs"] .member, .team-group[data-group="direction"] .member { border-color: color-mix(in srgb, var(--color-or) 55%, var(--color-line)); }
+  .member { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+  .member:hover { transform: translateY(-3px); border-color: var(--color-or); box-shadow: 0 10px 30px rgb(0 0 0 / .45); }
+  .team-join { margin-top: 4rem; padding: 2rem 1.5rem; text-align: center; border: 1px solid var(--color-or); background: linear-gradient(180deg, var(--color-surface), var(--color-panel)); }
+  .team-join h3 { font-family: 'Italiana', serif; font-size: 1.8rem; color: var(--color-or-clair); }
+  .team-join p { margin: .75rem auto 1.5rem; max-width: 34rem; color: var(--color-mist); }
+  @media (prefers-reduced-motion: reduce) { .member { transition: none; } .member:hover { transform: none; } }
+}

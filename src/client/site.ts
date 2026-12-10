@@ -202,3 +202,22 @@ document.querySelector<HTMLFormElement>('.form-apply')?.addEventListener('submit
   const button = (event.currentTarget as HTMLFormElement).querySelector<HTMLButtonElement>('[data-submit]');
   if (button && event.currentTarget instanceof HTMLFormElement && event.currentTarget.checkValidity()) { button.disabled = true; button.textContent = 'Envoi en cours…'; }
 });
+
+// Équipe : recherche instantanée par pseudo ou rôle.
+const teamSearch = document.querySelector<HTMLInputElement>('[data-team-search]');
+teamSearch?.addEventListener('input', () => {
+  const query = teamSearch.value.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll<HTMLElement>('.team-group').forEach((group) => {
+    let visible = 0;
+    group.querySelectorAll<HTMLElement>('.member').forEach((member) => {
+      const match = !query || (member.querySelector('.member-open')?.textContent ?? '').toLowerCase().includes(query);
+      member.hidden = !match;
+      if (match) visible += 1;
+    });
+    group.hidden = visible === 0;
+    shown += visible;
+  });
+  const empty = document.querySelector<HTMLElement>('[data-team-empty]');
+  if (empty) empty.hidden = shown > 0;
+});
