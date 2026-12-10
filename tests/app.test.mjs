@@ -137,7 +137,7 @@ test('images : envoi, affichage, protection et suppression', async () => {
 });
 
 test('candidatures : fermées, envoyées, validées, limitées et gérées', async () => {
-  const form = { roblox: 'Joueur_Test', discord: 'joueur', position: 'Modérateur', availability: 'Le week-end', motivation: 'Je souhaite aider la communauté de Paris RP à grandir sereinement.', consent: 'on' };
+  const form = { roblox: 'Joueur_Test', discord: 'joueur', position: 'Modérateur', availability: 'Week-end uniquement', motivation: 'Je souhaite aider la communauté de Paris RP à grandir sereinement.', consent: 'on' };
   const apply = (data, ip = '10.0.1.1') => call('/candidature', { method: 'POST', auth: false, raw: new URLSearchParams(data).toString(), headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-forwarded-for': ip } });
   assert.equal((await apply(form)).status, 403, 'fermé par défaut');
   const draft = await content();

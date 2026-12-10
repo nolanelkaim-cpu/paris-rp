@@ -1,4 +1,4 @@
-import type { Content } from '../shared/schema';
+import { AVAILABILITIES, type Content } from '../shared/schema';
 import { PlatformButton } from '../components/ui';
 import { PageHero, recruitingLabel } from '../components/sections';
 
@@ -98,7 +98,10 @@ export function Apply({ content, state }: { content: Content; state: ApplyState 
               </select>
               {error('position')}
               <label htmlFor="availability">Disponibilités</label>
-              <input {...field('availability')} type="text" maxLength={300} />
+              <select {...field('availability')} defaultValue={values.availability ?? ''}>
+                <option value="" disabled>Choisir vos disponibilités</option>
+                {AVAILABILITIES.map((a) => <option key={a}>{a}</option>)}
+              </select>
               {error('availability')}
               <label htmlFor="motivation">Motivation (50 caractères minimum)</label>
               <textarea {...field('motivation')} rows={7} minLength={50} maxLength={2000} />

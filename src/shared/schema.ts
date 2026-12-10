@@ -76,11 +76,14 @@ export type News = Content['news']['items'][number];
 
 export const APPLICATION_STATUSES = ['nouvelle', 'en-cours', 'acceptee', 'refusee'] as const;
 
+/** Choix proposés dans le formulaire de candidature. */
+export const AVAILABILITIES = ['Tous les jours', 'Semaine en journée', 'Semaine en soirée', 'Week-end uniquement', 'Soirées et week-ends', 'Disponibilités variables'] as const;
+
 export const applicationSchema = z.object({
   roblox: z.string().trim().regex(/^[A-Za-z0-9_]{3,20}$/, 'Pseudo Roblox : 3 à 20 lettres, chiffres ou « _ ».'),
   discord: z.string().trim().min(2, 'Indiquez votre pseudo Discord.').max(40),
   position: z.string().trim().min(1, 'Choisissez un poste.').max(60),
-  availability: z.string().trim().min(5, 'Précisez vos disponibilités (5 caractères minimum).').max(300),
+  availability: z.string().trim().min(5, 'Choisissez vos disponibilités.').max(300),
   motivation: z.string().trim().min(50, 'Votre motivation doit contenir au moins 50 caractères.').max(2000),
   consent: z.literal('on', { errorMap: () => ({ message: 'Vous devez cocher cette case pour envoyer votre candidature.' }) }),
 });

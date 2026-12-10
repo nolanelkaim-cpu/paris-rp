@@ -1,4 +1,4 @@
-import { applicationSchema } from '../shared/schema';
+import { AVAILABILITIES, applicationSchema } from '../shared/schema';
 import { resolvePage } from '../pages';
 import type { ApplyState } from '../pages/Apply';
 import { loadContent, saveApplication } from './data';
@@ -25,8 +25,11 @@ export async function submitApplication(request: Request, ctx: Context, origin: 
   const parsed = applicationSchema.safeParse(values);
   const fields: Record<string, string> = {};
   if (!parsed.success) for (const issue of parsed.error.issues) fields[String(issue.path[0])] ??= issue.message;
-  else if (!content.recruitment.positions.includes(parsed.data.position)) fields.position = 'Choisissez un poste proposé.';
-  if (!parsed.success || fields.position) return reply({ error: 'Corrigez les champs signalés ci-dessous.', fields, values }, 422);
+  else {
+    if (!content.recruitment.positions.includes(parsed.data.position)) fields.position = 'Choisissez un poste proposé.';
+    if (!(AVAILABILITIES as readonly string[]).includes(parsed.data.availability)) fields.availability = 'Choisissez une disponibilité proposée.';
+  }
+  if (!parsed.success || fields.position || fields.availability) return reply({ error: 'Corrigez les champs signalés ci-dessous.', fields, values }, 422);
 
   if ((await ctx.store.list('application:')).length >= MAX_STORED) {
     return reply({ error: 'Les candidatures sont momentanément complètes. Contactez l’équipe sur Discord.', values }, 503);
