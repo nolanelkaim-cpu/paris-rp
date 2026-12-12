@@ -2,13 +2,11 @@ import type { ReactNode } from 'react';
 import { GALLERY_CATEGORIES, JOB_STATUSES, RECRUITING_STATUSES, type Content, type Job, type News } from '../shared/schema';
 import { Icon, PlatformButton, Picture, formatDate, type Platform, ExternalLink } from './ui';
 
-/** Bandeau de titre commun à toutes les pages intérieures : silhouette de Paris et titre éditorial. */
-export function PageHero({ id, title, intro, eyebrow = 'Paris RP', children }: { id: string; title: string; intro?: string; eyebrow?: string; children?: ReactNode }) {
+/** Bandeau de titre commun à toutes les pages intérieures : un panneau de station. */
+export function PageHero({ id, title, intro, children }: { id: string; title: string; intro?: string; eyebrow?: string; children?: ReactNode }) {
   return (
     <header className="page-hero">
-      <img src="/images/hero-lointain.svg" alt="" className="page-hero-art" width={1920} height={1080} decoding="async" />
-      <div className="wrap page-hero-body">
-        <p className="eyebrow">{eyebrow}</p>
+      <div className="wrap">
         <h1 id={id} className="page-title">{title}</h1>
         {intro && <p className="page-intro">{intro}</p>}
         {children}
@@ -33,7 +31,6 @@ export function Section({ id, title, intro, children, level = 2, more, tone = ''
       <div className="wrap">
         <div className="section-head">
           <div className="max-w-2xl">
-            {eyebrow && <p className="eyebrow">{eyebrow}</p>}
             <h2 id={`${id}-titre`} className="title">{title}</h2>
             {intro && <p className="mt-4 text-lg text-mist">{intro}</p>}
           </div>
@@ -47,48 +44,84 @@ export function Section({ id, title, intro, children, level = 2, more, tone = ''
 
 const DEFAULT_HERO = '/images/paris-panorama.svg';
 
+/** Chaque métier a sa « ligne » : un numéro et une couleur, comme dans le métro. */
+const lineClass = (index: number) => `line-${(index % 7) + 1}`;
+
 export function Hero({ content }: { content: Content }) {
   const { home, links, site } = content;
-  // Une image choisie dans l'administration remplace le décor illustré d'origine.
+  const jobs = content.jobs.items.filter((j) => j.visible);
+  // Une image choisie dans l'administration devient le fond de l'accueil.
   const custom = !!home.image && home.image !== DEFAULT_HERO;
   return (
     <section className="hero" aria-labelledby="slogan">
-      <div className="hero-stage" aria-hidden="true" data-stage>
-        {custom ? (
-          <Picture src={home.image} alt="" className="hero-photo" eager />
-        ) : (
-          <>
-            <img src="/images/hero-ciel.svg" alt="" className="hero-layer" data-depth="6" width={1920} height={1080} fetchPriority="high" />
-            <img src="/images/hero-lointain.svg" alt="" className="hero-layer" data-depth="14" width={1920} height={1080} />
-            <div className="hero-fog fog-a" />
-            <img src="/images/hero-facades.svg" alt="" className="hero-layer" data-depth="30" width={1920} height={1080} />
-            <div className="hero-fog fog-b" />
-            <img src="/images/hero-rue.svg" alt="" className="hero-layer" data-depth="52" width={1920} height={1080} />
-          </>
-        )}
-        <div className="hero-rain rain-a" />
-        <div className="hero-rain rain-b" />
-        <div className="hero-vignette" />
-      </div>
-      <div className="wrap hero-content">
-        <p className="hero-kicker">
-          <span>Serveur RolePlay français</span>
-          <span className="hero-dot" />
-          <span>Roblox</span>
-          {site.version && <span className="version-badge">Version {site.version}</span>}
-        </p>
-        <h1 id="slogan" className="hero-title">
-          {/* Chaque phrase du slogan occupe sa propre ligne. */}
-          {home.slogan.split(/(?<=[.!?])\s+/).map((sentence, i) => <span key={i} className="block">{sentence} </span>)}
-        </h1>
-        <p className="hero-intro">{home.intro}</p>
-        <p className="sr-only">{home.imageAlt}</p>
-        <div className="hero-actions">
-          <ExternalLink href={links.game} className="btn btn-primary btn-lg"><Icon name="game" /> Rejoindre Paris RP</ExternalLink>
-          <a href="#univers" className="btn btn-ghost btn-lg">Explorer la ville</a>
+      {custom && <Picture src={home.image} alt="" className="hero-photo" eager />}
+      <div className="wrap hero-grid">
+        <div className="hero-copy">
+          <h1 id="slogan" className="hero-title">
+            {/* Chaque phrase du slogan occupe son propre bloc. */}
+            {home.slogan.split(/(?<=[.!?])\s+/).map((sentence, i) => <span key={i} className="block">{sentence} </span>)}
+          </h1>
+          <p className="hero-intro">{home.intro}</p>
+          <p className="sr-only">{home.imageAlt}</p>
+          <div className="hero-actions">
+            <ExternalLink href={links.game} className="btn btn-primary btn-lg"><Icon name="game" /> Rejoindre Paris RP</ExternalLink>
+            <ExternalLink href={links.discord} className="btn btn-ghost btn-lg"><Icon name="discord" /> Discord</ExternalLink>
+          </div>
+          {site.version && <p className="hero-version">Version {site.version}, serveur français sur Roblox</p>}
         </div>
+
+        {jobs.length > 0 && (
+          <div className="selector" data-selector>
+            <div className="selector-screen">
+              {jobs.map((job, i) => (
+                <div key={job.id} id={`vue-${job.id}`} className={`slide ${lineClass(i)}`} hidden={i > 0}>
+                  <Picture src={job.image} alt={`Affiche : ${job.title}`} className="slide-img" eager={i === 0} />
+                  <div className="slide-bar">
+                    <p className="slide-name">{job.title}</p>
+                    <a href={`/metiers/${job.id}`} className="slide-link">Voir la fiche</a>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="selector-lines" role="group" aria-label="Choisir un métier à afficher">
+              {jobs.map((job, i) => (
+                <button key={job.id} type="button" className={`line-btn ${lineClass(i)}`} data-slide={`vue-${job.id}`} aria-pressed={i === 0} aria-label={job.title}>
+                  <span className="pastille">{i + 1}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-      <a href="#univers" className="scroll-cue"><span>Scroll pour explorer</span><i aria-hidden="true" /></a>
+    </section>
+  );
+}
+
+/** Trois arrêts pour entrer dans la ville : une vraie suite d'étapes. */
+export function HowToJoin({ content }: { content: Content }) {
+  const { links } = content;
+  return (
+    <section className="section join" aria-labelledby="rejoindre-titre">
+      <div className="wrap">
+        <h2 id="rejoindre-titre" className="title">Trois arrêts et vous y êtes</h2>
+        <ol className="stations">
+          <li>
+            <h3 className="subtitle">Rejoignez le Discord</h3>
+            <p>Les annonces, les recrutements et l’aide de l’équipe s’y trouvent.</p>
+            <ExternalLink href={links.discord} className="link">Ouvrir le Discord</ExternalLink>
+          </li>
+          <li>
+            <h3 className="subtitle">Lancez le jeu</h3>
+            <p>Connectez-vous à Roblox et ouvrez l’expérience Paris RP.</p>
+            <ExternalLink href={links.game} className="link">Jouer sur Roblox</ExternalLink>
+          </li>
+          <li>
+            <h3 className="subtitle">Choisissez votre rôle</h3>
+            <p>Service public, commerce ou vie de citoyen : à vous de voir.</p>
+            <a href="/metiers" className="link">Comparer les métiers</a>
+          </li>
+        </ol>
+      </div>
     </section>
   );
 }
@@ -166,26 +199,24 @@ export function About({ content }: { content: Content }) {
   return (
     <section id="univers" className="section universe" aria-labelledby="univers-titre">
       <div className="wrap">
-        <p className="eyebrow">L’univers</p>
         <div className="universe-head">
           <h2 id="univers-titre" className="title title-xl">{title}</h2>
           <div className="universe-text">
-            {lead && <p className="text-xl text-ivoire">{lead}</p>}
+            {lead && <p className="text-xl font-semibold">{lead}</p>}
             {rest.map((p, i) => <p key={i} className="mt-4 text-mist">{p}</p>)}
           </div>
         </div>
-        <ol className="chapters">
-          {about.cards.map((card, i) => (
-            <li key={card.id} className="chapter reveal">
+        <ul className="chapters">
+          {about.cards.map((card) => (
+            <li key={card.id} className="chapter">
               <Picture src={card.image} alt="" className="chapter-img" />
-              <span className="chapter-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <div className="chapter-text">
                 <h3 className="subtitle">{card.title}</h3>
-                <p className="mt-2 text-sm text-ivoire/85">{card.text}</p>
+                <p>{card.text}</p>
               </div>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </section>
   );
@@ -193,30 +224,27 @@ export function About({ content }: { content: Content }) {
 
 export const recruitingLabel = (job: Job) => RECRUITING_STATUSES[job.recruiting];
 
-/** Écran de sélection façon jeu : un panneau par métier, celui qui est actif se déploie. */
-function Faction({ job, index, page }: { job: Job; index: number; page: boolean }) {
-  const active = index === 0;
+/** Une carte par métier : l'affiche entière, jamais recadrée, puis la fiche. */
+function JobCard({ job, index, page }: { job: Job; index: number; page: boolean }) {
   return (
     <li
       id={page ? job.id : undefined}
       data-category={JOB_STATUSES[job.status]}
       data-search={`${job.title} ${job.description}`.toLowerCase()}
-      data-active={active}
-      className="faction"
+      className={`job ${lineClass(index)}`}
     >
-      <Picture src={job.image} alt="" className="faction-img" />
-      <button type="button" className="faction-tab" aria-expanded={active} aria-controls={`faction-${job.id}`}>
-        <span className="faction-num">{String(index + 1).padStart(2, '0')}</span>
-        <span className="faction-name">{job.title}</span>
-      </button>
-      <div className="faction-info" id={`faction-${job.id}`}>
-        <p className="faction-badges">
+      <Picture src={job.image} alt="" className="job-img" />
+      <div className="job-body">
+        <div className="job-head">
+          <span className="pastille" aria-hidden="true">{index + 1}</span>
+          <h3 className="job-title">{job.title}</h3>
+        </div>
+        <p className="job-desc">{job.description}</p>
+        <p className="job-badges">
           <span className={`status status-${job.status}`}>{JOB_STATUSES[job.status]}</span>
           <span className={`recruit recruit-${job.recruiting}`}>{recruitingLabel(job)}</span>
         </p>
-        <h3 className="faction-title">{job.title}</h3>
-        <p className="faction-desc">{job.description}</p>
-        <a href={`/metiers/${job.id}`} className="btn btn-primary btn-sm" aria-label={`Découvrir le métier : ${job.title}`}>Découvrir le métier</a>
+        <a href={`/metiers/${job.id}`} className="btn btn-ghost btn-sm stretched" aria-label={`Découvrir le métier : ${job.title}`}>Découvrir le métier</a>
       </div>
     </li>
   );
@@ -226,7 +254,7 @@ export function Jobs({ content, page = false }: { content: Content; page?: boole
   const { jobs } = content;
   const items = jobs.items.filter((j) => j.visible);
   return (
-    <Section id="metiers" eyebrow="Choisissez votre voie" title={jobs.title} intro={jobs.intro} level={page ? 1 : 2} tone="jobs-section" more={page ? undefined : { href: '/metiers', label: 'Voir la page des métiers' }}>
+    <Section id="metiers" title={jobs.title} intro={jobs.intro} level={page ? 1 : 2} tone="jobs-section" more={page ? undefined : { href: '/metiers', label: 'Voir la page des métiers' }}>
       {page && (
         <div className="toolbar">
           <label htmlFor="job-search" className="sr-only">Rechercher un métier</label>
@@ -238,8 +266,8 @@ export function Jobs({ content, page = false }: { content: Content; page?: boole
           </div>
         </div>
       )}
-      <ul className="factions" data-factions>
-        {items.map((job, i) => <Faction key={job.id} job={job} index={i} page={page} />)}
+      <ul className="jobs">
+        {items.map((job, i) => <JobCard key={job.id} job={job} index={i} page={page} />)}
       </ul>
       {page && <p className="empty mt-5" data-empty hidden>Aucun métier ne correspond à votre recherche.</p>}
       {page && (
@@ -258,7 +286,7 @@ export function Gallery({ content, page = false }: { content: Content; page?: bo
   const items = page ? withImage : withImage.slice(0, 6);
   const used = GALLERY_CATEGORIES.filter((c) => withImage.some((i) => i.category === c));
   return (
-    <Section id="galerie" eyebrow="Images" title={gallery.title} intro={gallery.intro} level={page ? 1 : 2} more={page ? undefined : { href: '/galerie', label: 'Voir toute la galerie' }}>
+    <Section id="galerie" title={gallery.title} intro={gallery.intro} level={page ? 1 : 2} more={page ? undefined : { href: '/galerie', label: 'Voir toute la galerie' }}>
       {page && (
         <div className="filters" role="group" aria-label="Filtrer la galerie">
           {['Tout', ...GALLERY_CATEGORIES].map((c, i) => (
@@ -296,10 +324,11 @@ export function FinalCta({ content }: { content: Content }) {
   const { community, links } = content;
   return (
     <section id="communaute" className="final" aria-labelledby="final-titre">
-      <img src="/images/hero-facades.svg" alt="" className="final-art" width={1920} height={1080} loading="lazy" decoding="async" />
       <div className="wrap final-body">
-        <p className="eyebrow">{community.title}</p>
-        <h2 id="final-titre" className="final-title">Paris vous attend.</h2>
+        <div className="street-sign">
+          <p>{community.title}</p>
+          <h2 id="final-titre" className="final-title">Paris vous attend.</h2>
+        </div>
         <div className="final-actions">
           <ExternalLink href={links.game} className="btn btn-primary btn-lg"><Icon name="game" /> Jouer maintenant</ExternalLink>
           <ExternalLink href={links.discord} className="btn btn-ghost btn-lg"><Icon name="discord" /> Rejoindre la communauté</ExternalLink>
@@ -330,7 +359,7 @@ export function NewsList({ content, page = false }: { content: Content; page?: b
   const items = page ? all : all.slice(0, 4);
   const used = [...new Set(all.map((n) => n.category))];
   return (
-    <Section id="actualites" eyebrow="Journal de Paris RP" title={content.news.title} level={page ? 1 : 2} more={page ? undefined : { href: '/actualites', label: 'Toutes les actualités' }}>
+    <Section id="actualites" title={content.news.title} level={page ? 1 : 2} more={page ? undefined : { href: '/actualites', label: 'Toutes les actualités' }}>
       {items.length ? (
         <>
           {page && used.length > 1 && (
@@ -424,7 +453,7 @@ export function Team({ content, page = false }: { content: Content; page?: boole
   const { team } = content;
   const groups = TEAM_GROUPS.map((g) => ({ title: g.title, members: team.members.filter((m) => g.roles.includes(m.role)) })).filter((g) => g.members.length);
   return (
-    <Section id="equipe" eyebrow="Les visages de la ville" title={team.title} intro={team.intro} level={page ? 1 : 2}>
+    <Section id="equipe" title={team.title} intro={team.intro} level={page ? 1 : 2}>
       {groups.length > 0 && page && (
         <div className="team-tools">
           <p className="team-count"><strong>{groups.reduce((n, g) => n + g.members.length, 0)}</strong> membres</p>

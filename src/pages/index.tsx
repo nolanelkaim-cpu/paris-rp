@@ -1,7 +1,7 @@
 /** Table des pages publiques : ajoutez ici une future page (espace joueur, statistiques…). */
 import type { ReactNode } from 'react';
 import type { Content } from '../shared/schema';
-import { About, FinalCta, Stats, StatsPage, Faq, Gallery, Hero, Jobs, NewsList, PageHero, Team, publishedNews } from '../components/sections';
+import { About, FinalCta, Stats, StatsPage, Faq, Gallery, Hero, HowToJoin, Jobs, NewsList, PageHero, Team, publishedNews } from '../components/sections';
 import type { SiteStats } from '../server/social';
 import { Contact } from './Contact';
 import { JobDetail } from './JobDetail';
@@ -24,8 +24,9 @@ export function resolvePage(path: string, content: Content, applyState: ApplySta
           <>
             <Hero content={content} />
             <Stats stats={stats} links={content.links} />
-            <About content={content} />
             <Jobs content={content} />
+            <HowToJoin content={content} />
+            <About content={content} />
             <Gallery content={content} />
             <NewsList content={content} />
             <FinalCta content={content} />
