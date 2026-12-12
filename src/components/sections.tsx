@@ -45,7 +45,7 @@ export function Section({ id, title, intro, children, level = 2, more, tone = ''
 const DEFAULT_HERO = '/images/paris-panorama.svg';
 
 /** Chaque métier a sa « ligne » : un numéro et une couleur, comme dans le métro. */
-const lineClass = (index: number) => `line-${(index % 7) + 1}`;
+const lineClass = (index: number) => `line-${(index % 9) + 1}`;
 
 export function Hero({ content }: { content: Content }) {
   const { home, links, site } = content;
@@ -67,7 +67,7 @@ export function Hero({ content }: { content: Content }) {
             <ExternalLink href={links.game} className="btn btn-primary btn-lg"><Icon name="game" /> Rejoindre Paris RP</ExternalLink>
             <ExternalLink href={links.discord} className="btn btn-ghost btn-lg"><Icon name="discord" /> Discord</ExternalLink>
           </div>
-          {site.version && <p className="hero-version">Version {site.version}, serveur français sur Roblox</p>}
+          {site.version && <p className="hero-version">Version {site.version.replace(/^v\s*/i, '')}, serveur français sur Roblox</p>}
         </div>
 
         {jobs.length > 0 && (

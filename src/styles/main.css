@@ -99,6 +99,8 @@
   .line-5 { --line: #24b36b; --ink: #04170d; }
   .line-6 { --line: #ffcd00; --ink: #171200; }
   .line-7 { --line: #f27ab5; --ink: #2a0716; }
+  .line-8 { --line: #2ec4d6; --ink: #03181c; }
+  .line-9 { --line: #b9855a; --ink: #170c04; }
   .pastille { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: var(--line); color: var(--ink); font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; line-height: 1; }
 
   /* Accueil */
@@ -122,9 +124,10 @@
   .slide-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 1rem; background: var(--line); color: var(--ink); }
   .slide-name { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.25rem, 2.6vw, 1.8rem); line-height: 1.05; text-transform: uppercase; }
   .slide-link { flex: none; font-weight: 700; font-size: .95rem; text-decoration: underline; text-underline-offset: 4px; }
-  .selector-lines { display: flex; justify-content: space-between; max-width: 28rem; margin: 1rem auto 0; position: relative; }
+  .selector-lines { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem 0; max-width: 30rem; margin: 1rem auto 0; position: relative; }
   .selector-lines::before { content: ""; position: absolute; left: 1.4rem; right: 1.4rem; top: 50%; height: 4px; translate: 0 -50%; background: var(--color-line); }
   .line-btn { position: relative; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 3px solid transparent; border-radius: 999px; cursor: pointer; transition: border-color .2s, scale .2s; }
+  @media (max-width: 29.99rem) { .line-btn { width: 2.5rem; height: 2.75rem; } .line-btn .pastille { width: 2rem; height: 2rem; font-size: 1.15rem; } }
   .line-btn[aria-pressed="true"] { border-color: #fff; scale: 1.12; background: var(--color-night); }
   html:not(.js) .selector-lines { display: none; }
 
@@ -155,8 +158,8 @@
 
   /* Métiers */
   .jobs { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
-  @media (min-width: 44rem) { .jobs { grid-template-columns: repeat(2, 1fr); } .job:first-child { grid-column: span 2; } }
-  @media (min-width: 70rem) { .jobs { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 44rem) { .jobs { grid-template-columns: repeat(2, 1fr); } .job:first-child:nth-last-child(odd) { grid-column: span 2; } }
+  @media (min-width: 70rem) { .jobs { grid-template-columns: repeat(4, 1fr); } .job:first-child:nth-last-child(odd) { grid-column: auto; } .job:first-child:nth-last-child(4n + 3) { grid-column: span 2; } }
   .job { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: var(--color-panel); border-bottom: 6px solid var(--line); transition: background-color .2s; }
   .job[hidden] { display: none; }
   .job:hover { background: var(--color-surface); }

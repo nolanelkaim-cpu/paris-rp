@@ -65,7 +65,7 @@ export function Layout({ content, path, children }: { content: Content; path: st
           <div>
             <Logo />
             <p className="mt-5 max-w-sm text-mist">{content.home.slogan}</p>
-            <p className="mt-3 max-w-sm text-sm text-mist">Serveur RolePlay français sur Roblox{content.site.version ? `, version ${content.site.version}` : ''}.</p>
+            <p className="mt-3 max-w-sm text-sm text-mist">Serveur RolePlay français sur Roblox{content.site.version ? `, version ${content.site.version.replace(/^v\s*/i, '')}` : ''}.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <PlatformButton platform="game" links={links} variant="primary" className="btn-sm" />
               <PlatformButton platform="discord" links={links} className="btn-sm" />
